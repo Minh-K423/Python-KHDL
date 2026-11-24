@@ -1,5 +1,9 @@
-data/
+data/**
+!data/**/
+!data/**/.gitkeep
 .venv/
 __pycache__/
-ket_qua/
+ket_qua/**
+!ket_qua/**/
+!ket_qua/**/.gitkeep
 *.pyc
