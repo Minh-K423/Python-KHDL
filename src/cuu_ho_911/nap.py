@@ -1,30 +1,30 @@
 from pathlib import Path
 import pandas as pd
-
+from .lop_co_so import PathNotFoundError, EmptyDataFrameError
 def nap_cuoc_goi(duong_dan: str | Path) -> pd.DataFrame:
     """Nap du lieu cuoc goi 911 tu tep CSV"""
     p=Path(duong_dan)
     if not p.exists():
-        raise (f"Khong tim thay nguon du lieu: {p}")
+        raise PathNotFoundError(f"Khong tim thay nguon du lieu: {p}")
     df=pd.read_csv(p,sep=",")
     if df.empty:
-        raise(f"Bang du lieu 911 tai {p} rong")
+        raise EmptyDataFrameError(f"Bang du lieu 911 tai {p} rong")
     return df
 
 def nap_thoi_tiet(duong_dan: str | Path) -> pd.DataFrame:
     """Nap du lieu thoi tiet tu tep CSV"""
     p=Path(duong_dan)
     if not p.exists():
-        raise (f"Khong tim thay nguon du lieu: {p}")
+        raise PathNotFoundError(f"Khong tim thay nguon du lieu: {p}")
     df=pd.read_csv(p,skiprows=3)
     if df.empty:
-        raise(f"bang du lieu thoi tiet tai {p} rong")
+        raise EmptyDataFrameError(f"bang du lieu thoi tiet tai {p} rong")
     df["moc_thoi_gian"]= (pd.to_datetime(df["time"])
                           .dt.tz_localize("UTC")
                           .dt.tz_convert("America/New_York")
                           .dt.tz_localize(None)
                           )
-    df=df.drop_duplicates(subset=["moc_gio"],keep="first")
+    df=df.drop_duplicates(subset=["moc_thoi_gian"],keep="first")
     doi_ten={"temperature_2m (°C)": "Nhiet_do_c",
              "snowfall (cm)": "Tuyet_roi_cm",
                "wind_speed_10m (km/h)": "toc_do_gio_km",
