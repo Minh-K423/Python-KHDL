@@ -1,0 +1,5 @@
+nap:
+  folder_data: data/raw
+  file_911: data/raw/911.csv
+  file_open_meteo: data/raw/open-meteo-40.18N75.36W70m.csv
+  2

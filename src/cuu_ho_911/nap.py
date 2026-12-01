@@ -1,6 +1,7 @@
 from pathlib import Path
 import pandas as pd
 from .lop_co_so import PathNotFoundError, EmptyDataFrameError
+
 def nap_cuoc_goi(duong_dan: str | Path) -> pd.DataFrame:
     """Nap du lieu cuoc goi 911 tu tep CSV"""
     p=Path(duong_dan)
@@ -10,6 +11,7 @@ def nap_cuoc_goi(duong_dan: str | Path) -> pd.DataFrame:
     if df.empty:
         raise EmptyDataFrameError(f"Bang du lieu 911 tai {p} rong")
     return df
+
 
 def nap_thoi_tiet(duong_dan: str | Path) -> pd.DataFrame:
     """Nap du lieu thoi tiet tu tep CSV"""
@@ -31,6 +33,7 @@ def nap_thoi_tiet(duong_dan: str | Path) -> pd.DataFrame:
                "rain (mm)":"Luong_mua_cm",
                "relative_humidity_2m (%)":"Do_am_%" }
     return df.rename(columns=doi_ten).drop(columns=["time"])
+
 
 def nap_du_lieu(duong_dan: str | Path) -> pd.DataFrame:
     """Ham nap du lieu tu mot tep trong du an"""
