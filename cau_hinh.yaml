@@ -1,5 +1,33 @@
-nap:
-  folder_data: data/raw
-  file_911: data/raw/911.csv
-  file_open_meteo: data/raw/open-meteo-40.18N75.36W70m.csv
-  2
+thong_tin_chung:
+  nhom: "15"
+  thanh_vien:
+    - "25280026 - Lê Khánh Nhật Minh"
+    - "25280012 - Phan Văn Đạt"
+    - "25280017 - Trần Đức Hiếu"
+    - "25280020 - Trần Trọng Khiêm"
+  cau_hoi: >
+    Trong giai đoạn 2016-2018 tại Montgomery County (Pennsylvania), 
+    vào những ngày xảy ra thời tiết cực đoan (nhiệt độ dưới 0 độ C kèm tuyết rơi
+    hoặc nhiệt độ trên 32 độ C), số lượng cuộc gọi cấp cứu do Đau tim/Đột quỵ
+    và Tai nạn giao thông tăng bao nhiêu phần trăm so với những ngày thời tiết ôn hòa,
+    và khung giờ cao điểm nào trong ngày ghi nhận số ca cấp cứu tập trung nhiều nhất?
+
+duong_dan:
+  file_911: "data/raw/911.csv"
+  file_thoi_tiet: "data/raw/open-meteo-40.18N75.36W70m.csv"
+  folder_ket_qua: "ket_qua"
+  folder_hinh: "ket_qua/hinh"
+  folder_bang: "ket_qua/bang"
+  tom_tat: "ket_qua/tom_tat.json"
+  nhat_ky: "ket_qua/nhat_ky.log"
+
+phan_tich:
+  ret: 0.0
+  tuyet_roi: 0.0
+  nong: 32.0
+  thoi_diem: "thoi_diem"
+  nhiet_do: "nhiet_do"
+  tuyet_roi: "tuyet_roi"
+  ly_do: "ly_do"
+  tai_nan_y_te: "CARDIAC EMRGENCY"
+  tai_nan_giao_thong: "VEHICLE ACCIDENT"
