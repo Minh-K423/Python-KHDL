@@ -3,3 +3,6 @@ class PathNotFoundError:
 
 class EmptyDataFrameError:
     """Thong bao khi DataFrame rong"""
+
+class ColumnsMissingError:
+    """Thong bao khi thieu cot"""
