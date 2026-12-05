@@ -1,1 +1,5 @@
-def nap_du_lieu(duong_dan: str })
+import pandas as pd
+
+def lam_sach_911(df: pd.DataFrame) -> pd.DataFrame:
+    df=df.drop_duplicates(supset = None, keep= "first")
+    
