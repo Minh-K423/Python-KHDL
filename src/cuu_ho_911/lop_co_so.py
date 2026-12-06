@@ -6,3 +6,6 @@ class EmptyDataFrameError:
 
 class ColumnsMissingError:
     """Thong bao khi thieu cot"""
+
+class EmptyColumnError:
+    """Thong bao khi cot rong"""
