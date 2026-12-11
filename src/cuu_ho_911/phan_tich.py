@@ -2,19 +2,301 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import yaml
-from .lop_co_so import ColumnsMissingError, EmptyColumnError, EmptyDataFrameError
+from .lop_co_so import (BoPhanLoai, 
+                        ColumnsMissingError, 
+                        EmptyColumnError, 
+                        EmptyDataFrameError, 
+                        PathNotFoundError, 
+                        YAMLError,
+                        EmptyColumnsError)
 
 CAU_HINH=Path("cau_hinh.yaml")
 
-class PhanLoai:
-    """Gan nhan thoi tiet on hoa, cuc doan theo gio, ngay"""
-    def __init__(self, nguong_ret: float, nguong_tuyet: float, nguong_nong: float):
-        """Khoi tao cac nguong thoi tiet:
-            nguong_ret: nguong nhiet do ret (do C)
-            nguong_tuyet: nguong luong tuyet roi toi thieu (cm)
-            nguong_nong: nguong nhiet do nong cuc doan (do C)"""
-        self._nguong_ret=float(nguong_ret)
-        self._nguong_tuyet=float(nguong_tuyet)
-        self._nguong_nong=float(nguong_nong)
+def _doc_cau_hinh(duong_dan: Path= CAU_HINH) -> dict[str,object]:
+    """Doc phan tich tu file cau_hinh.yaml
+    Tham so:
+        duong_dan: duong dan dan toi file cau_hinh.yaml
+    Tra ve:
+        1 tu dien (dict) chua cac tham so va ten cac cot cho viec phan tich
+
+    Ngoai le:
+        PathNotFoundError: loi khong tim thay tep cau_hinh
+        YAMLError: loi khi file cau_hinh khong co muc phan_tich
+                    hoac sai dinh dang
+    """
+    if not duong_dan.is_file():
+        raise PathNotFoundError(f"Khong tim thay file cau hinh: {duong_dan}")
+    
+    with duong_dan.open("r", encoding="utf-8") as tep:
+        du_lieu=yaml.safe_load(tep)
+
+    if not isinstance(du_lieu, dict) or "phan_tich" not in du_lieu:
+        raise YAMLError(f"File {duong_dan} khong co muc phan_tich")
+    
+    phan_tich=du_lieu["phan_tich"]
+
+    if not isinstance(phan_tich, dict):
+        raise YAMLError("phan_tich trong cau_hinh.yaml khong phai la dict")
+    
+    return phan_tich
+
+class PhanTichCuuHo:
+    """Tong hop, thong ke, mo ta, tra loi cau hoi phan tich"""
+    
+    def __init__(self, 
+                 df: pd.DataFrame, 
+                 phan_loai: BoPhanLoai, 
+                 cau_hinh: dict[str, object]) -> None:
+        """Khoi tao bo phan tich voi du lieu, bo phan loai va cau hinh
+        Tham so:
+            df: bang du lieu da lam sach va duoc hop nhat 2 nguon
+            phan_loai: su dung BoPhanLoai de gan nhan cac thoi tiet
+            cau_hinh: tu dien tham so lay tu muc phan_tich cua file cau_hinh.yaml
+
+        Ngoai le:
+            EmptyDataFrameError: loi bang du lieu truyen vao bi rong
+            ColumnsMissingError: loi thieu cot bat buoc theo cau hinh
+            EmptyColumnError: loi cot bat buoc chua toan bo gia tri thieu
+        """
+        if df is None or df.empty:
+            raise EmptyDataFrameError("Bang du lieu bi rong")
+        
+        self._phan_loai=phan_loai
+        self._cau_hinh=cau_hinh
+        cac_cot=[self._lay_cau_hinh("thoi_diem"), 
+                 self._lay_cau_hinh("nhiet_do"), 
+                 self._lay_cau_hinh("tuyet_roi"), 
+                 self._lay_cau_hinh("ly_do")]
+
+        cot_thieu=[cot for cot in cac_cot if cot not in df.columns]
+        if cot_thieu:
+            raise ColumnsMissingError(f"Thieu cot bat buoc: {cot_thieu}")
+
+        for cot in cac_cot:
+            if df[cot].isna().all():
+                raise EmptyColumnError(f"Cot {cot} chua toan bo gia tri thieu")
+
+        self._df=df.copy()
+        cot_thoi_gian=self._lay_cau_hinh("thoi_diem")
+        self._df[cot_thoi_gian]=pd.to_datetime(self._df[cot_thoi_gian])
+
+    def _lay_cau_hinh(self, khoa: str) -> str:
+        """Lay cac gia tri tu cau_hinh
+        Tham so:
+            khoa: cau hinh can lay
+
+        Ngoai le:
+            YAMLError: loi khi file cau_hinh khong chua khoa can tim
+        """
+        gia_tri=self._cau_hinh.get(khoa)
+        if not isinstance(gia_tri, str) or not gia_tri.strip():
+            raise YAMLError(f"Khoa {khoa} bi thieu hoac bi sai")
+        return gia_tri
+
+    def __len__(self) -> int:
+        """Dem so dong cua bang du lieu dang phan tich"""
+        return len(self._df)
+    def __repr__(self) -> str:
+        """Tra ve cac mo ta cua PhanTichCuuHo"""
+        return (f"PhanTichCuuHo(so dong: {len(self._df)}, BoPhanLoai: {self._phan_loai})")
+
+    @staticmethod
+    def phan_tram_tang(cuc_doan: float, binh_thuong: float) -> float:
+        """Tinh phan tram tang giua gia tri vao cac ngay cuc_doan va cac ngay binh_thuong
+        Tham so: 
+            cuc_doan: gia tri ngay so sanh (co the la ret_tuyet hoac nong_cuc_doan)
+            binh_thuong: gia tri lam moc so sanh (on_hoa)
+
+        Tra ve:
+            Phan tram chech lech giua cuc_doan va binh_thuong, lam tron 2 chu so thap phan
+        """
+        if binh_thuong <=0:
+            return 0.0
+        ty_le=((cuc_doan-binh_thuong)/binh_thuong)*100.0
+        return round(float(ty_le),2)
+
+    def _gan_nhan_ngay(self) -> tuple[pd.DataFrame, dict[str, int]]:
+        """Goi BoPhanLoai de gan nhan thoi tiet tung gio xong tong hop theo ngay
+        Tra ve:
+            Cap (DataFrame chua cot 'nhom_thoi_tiet', tu dien chua so ngay moi nhom)
+        """
+        cot_thoi_gian=self._lay_cau_hinh("thoi_diem")
+        cot_nhiet_do=self._lay_cau_hinh("nhiet_do")
+        cot_tuyet=self._lay_cau_hinh("tuyet_roi")
+        df_chinh=self._df.copy()
+        df_chinh["_ngay"]=df_chinh[cot_thoi_gian].dt.date
+        df_chinh["_nhan_gio"]=self._phan_loai.phan_loai_theo_gio(df_chinh[cot_nhiet_do], 
+                                                                 df_chinh[cot_tuyet])
+        df_chinh["_ret"]=df_chinh["_nhan_gio"]=="ret_tuyet"
+        df_chinh["_nong"]=df_chinh["_nhan_gio"]=="nong_cuc_doan"
+        bang=df_chinh.groupby("_ngay", as_index=False).agg(co_ret=("_ret", "any"), 
+                                                           co_nong=("_nong", "any"))
+        bang["nhom_thoi_tiet"]= np.select([bang["co_ret"], bang["co_nong"]], 
+                                          ["ret_tuyet", "nong_cuc_doan"], 
+                                          default="on_hoa")
+        dem_ngay=bang["nhom_thoi_tiet"].value_counts().to_dict()
+        so_ngay={nhom: int(dem_ngay.get(nhom,0)) 
+                 for nhom in ("ret_tuyet", "nong_cuc_doan", "on_hoa")}
+        df_ket_qua=df_chinh.merge(bang[["_ngay", "nhom_thoi_tiet"]], on="_ngay", how="left")
+        return df_ket_qua, so_ngay
+
+    def _trung_binh_ngay(self, 
+                         df_gan_nhan: pd.DataFrame, 
+                         so_ngay: dict[str, int], 
+                         su_co: str, 
+                         nhom_thoi_tiet: str) -> float:
+        """Tinh so cuoc goi trung binh moi ngay cho 1 su co va nhom thoi tiet
+        Tham so:
+            df_gan_nhan: DataFrame da duoc gan nhan
+            so_ngay: tu dien chua so ngay cua moi nhom thoi tiet
+            su_co: ten su co dang xet
+            nhom_thoi_tiet: ten nhom thoi tiet dang xet
+
+        Tra ve:
+            Trung binh so cuoc goi theo ngay
+        """
+        tong_ngay=so_ngay.get(nhom_thoi_tiet, 0)
+        if tong_ngay==0:
+            return 0.0
+
+        ly_do=self._lay_cau_hinh("ly_do")
+        bo_loc=(df_gan_nhan[ly_do]==su_co) & (df_gan_nhan["nhom_thoi_tiet"]==nhom_thoi_tiet)
+        return round(float(int(bo_loc.sum())/tong_ngay),2)
+
+    def tong_hop(self,
+                 theo: list[str]) -> pd.DataFrame:
+        """Tong hop so lieu theo cac cot duoc truyen vao
+        Tham so:
+            theo: cac cot can xet
+
+        Tra ve:
+            bang gom cac gia tri nhu so cuoc goi, nhiet do trung binh, do lech chuan,...
+
+        Ngoai le:
+            EmptyColumnsError: loi cot bi rong
+            ColumnsMissingError: loi cac cot can xet khong ton tai
+        """
+        if not theo:
+            raise EmptyColumnsError("Danh sach cac cot nhom 'theo' bi rong")
+        thieu=[cot for cot in theo if cot not in self._df.columns]
+        if thieu:
+            raise ColumnsMissingError(f"Cac cot khong ton tai: {thieu}")
+
+        cot_nhiet=self._lay_cau_hinh("nhiet_do")
+        cot_tuyet=self._lay_cau_hinh("tuyet_roi")
+
+        bang=self._df.groupby(theo, as_index=False, dropna=False).agg(
+            so_cuoc_goi=(cot_nhiet, "count"),
+            nhiet_do_trung_binh=(cot_nhiet, "mean"),
+            nhiet_do_trung_vi=(cot_nhiet, "median"),
+            nhiet_do_lech=(cot_nhiet, "std"),
+            tuyet_roi_trung_binh=(cot_tuyet, "mean")
+        )
+        bang["nhiet_do_lech"]=bang["nhiet_do_lech"].fillna(0.0)
+
+        tong=float(bang["so_cuoc_goi"].sum())
+        if tong>0:
+            bang["ty_le"]=(bang["so_cuoc_goi"]/tong *100.0).round(2)
+        else:
+            bang["ty_le"]=0.0
+
+        return bang
+
+    def tra_loi_cau_hoi(self) -> dict[str, object]:
+        """Tinh cac chi so de tra loi cau hoi phan tich
+        Tra ve:
+            Tu dien chua cac gia tri de tra loi cau hoi nghien cuu
+        
+        Ngoai le:
+            EmptyDataFrameError: loi du lieu de tinh gio cao diem bi rong
+        """
+        cot_thoi_gian=self._lay_cau_hinh("thoi_diem")
+        su_co_y_te=self._lay_cau_hinh("tai_nan_y_te")
+        su_co_giao_thong=self._lay_cau_hinh("tai_nan_giao_thong")
+
+        df_gan_nhan, so_ngay = self._gan_nhan_ngay()
+        tim_on_hoa=self._trung_binh_ngay(df_gan_nhan, so_ngay, su_co_y_te, "on_hoa")
+        tim_ret=self._trung_binh_ngay(df_gan_nhan, so_ngay, su_co_y_te, "ret_tuyet")
+        tim_nong=self._trung_binh_ngay(df_gan_nhan, so_ngay, su_co_y_te, "nong_cuc_doan")
+        xe_on_hoa=self._trung_binh_ngay(df_gan_nhan, so_ngay, su_co_giao_thong, "on_hoa")
+        xe_ret=self._trung_binh_ngay(df_gan_nhan, so_ngay, su_co_giao_thong, "ret_tuyet")
+        xe_nong=self._trung_binh_ngay(df_gan_nhan, so_ngay, su_co_giao_thong, "nong_cuc_doan")
+
+        dem_gio=df_gan_nhan[cot_thoi_gian].dt.hour.value_counts()
+        if dem_gio.empty:
+            raise EmptyDataFrameError("Du lieu de tinh gio cao diem bi rong")
+        gio_cao_diem = int(dem_gio.idxmax())
+        so_ca_cao_diem = int(dem_gio.max())
+        ty_le_cao_diem= round((float(so_ca_cao_diem)/len(df_gan_nhan)*100),2)
+        return {
+            "so_ngay_on_hoa": so_ngay["on_hoa"],
+            "so_ngay_ret_tuyet": so_ngay["ret_tuyet"],
+            "so_ngay_nong_cuc_doan": so_ngay["nong_cuc_doan"],
+            "trung_binh_ngay_tim_mach_on_hoa": tim_on_hoa,
+            "trung_binh_ngay_tim_mach_ret_tuyet": tim_ret,
+            "trung_binh_ngay_tim_mach_nong_cuc_doan": tim_nong,
+            "%_tim_tang_ret_tuyet_so_voi_on_hoa": 
+            self.phan_tram_tang(tim_ret, tim_on_hoa),
+            "%_tim_tang_nong_cuc_doan_so_voi_on_hoa": 
+            self.phan_tram_tang(tim_nong, tim_on_hoa),
+            "trung_binh_ngay_tai_nan_on_hoa": xe_on_hoa,
+            "trung_binh_ngay_tai_nan_ret_tuyet": xe_ret,
+            "trung_binh_ngay_tai_nan_nong_cuc_doan": xe_nong,
+            "%_tai_nan_tang_ret_tuyet_so_voi_on_hoa": 
+            self.phan_tram_tang(xe_ret, xe_on_hoa),
+            "%_tai_nan_tang_nong_cuc_doan_so_voi_on_hoa": 
+            self.phan_tram_tang(xe_nong, xe_on_hoa),
+            "gio_cao_diem": gio_cao_diem,
+            "so_ca_gio_cao_diem": so_ca_cao_diem,
+            "ty_le_cuoc_goi_gio_cao_diem": ty_le_cao_diem
+        }
+
+def _tao_bo_phan_tich(df: pd.DataFrame) -> PhanTichCuuHo:
+    """Khoi tao BoPhanLoai tu cau hinh mac dinh trong file cau_hinh
+    Tham so:
+        df: bang du lieu
+    
+    Tra ve:
+        PhanTichCuuHo chua cac tham so tuong ung
+    """
+    cau_hinh=_doc_cau_hinh()
+    bo_phan_loai=BoPhanLoai(nguong_ret=float(cau_hinh["nguong_ret"]),
+                            nguong_tuyet=float(cau_hinh["nguong_tuyet"]),
+                            nguong_nong=float(cau_hinh["nguong_nong"])
+                            )
+    return PhanTichCuuHo(df=df, phan_loai=bo_phan_loai, cau_hinh=cau_hinh)
+
+def tong_hop(df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
+    """Tong hop so lieu theo cac cot trong 'theo' 
+    Tham so:
+        df: bang du lieu
+        theo: danh sach cac cot dang xet
+
+    Tra ve:
+        bang moi chua cac nhom kem thong tin 
+
+    Ngoai le: 
+        ColumnsMissingError: loi thieu cot phan tich
+        EmptyColumnsError: loi cot phan tich bi rong   
+    """
+    return _tao_bo_phan_tich(df).tong_hop(theo)    
+
+def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
+    """Phan tich du lieu va tra ve cac thong so de tra loi cau hoi nghien cuu
+    Tham so:
+        df: bang du lieu
+
+    Tra ve: 
+        tu dien chua cac ket qua
+
+    Ngoai le:
+        EmptyDataFrameError: loi bang du lieu dang xet bi rong
+        ColumnsMissingError: loi thieu cot phan tich
+    """
+    return _tao_bo_phan_tich(df).tra_loi_cau_hoi()
+
+    
+
+
 
     

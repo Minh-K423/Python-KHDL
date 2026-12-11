@@ -22,6 +22,9 @@ class EmptyColumnError(AllKindError):
 class YAMLError(AllKindError):
     """Thong bao loi file cau hinh"""
 
+class EmptyColumnsError(AllKindError):
+    """Thong bao loi danh sach cot trong "theo" bi rong"""
+
 class LopNapDuLieu(ABC):
     """Lop dinh nghia giao dien nap du lieu tu tep"""
     @abstractmethod
@@ -34,7 +37,7 @@ class LopNapDuLieu(ABC):
 
     
 
-class BoPhanLoai():
+class BoPhanLoai:
     """Gan nhan dieu kien thoi tiet theo gio"""
     def __init__(self, nguong_ret: float, nguong_tuyet: float, nguong_nong: float) -> None:
         """Khoi tao bo phan loai cac nguong thoit tiet:
@@ -54,4 +57,9 @@ class BoPhanLoai():
 
     def phan_loai_theo_gio(self, nhiet_do: pd.Series, tuyet_roi: pd.Series) -> np.ndarray:
         """Phan loai thoi tiet theo tung gio"""
+        ret_tuyet= (nhiet_do < self._nguong_ret) & (tuyet_roi > self._nguong_tuyet)
+        nong= nhiet_do > self._nguong_nong
+        return np.select([ret_tuyet, nong], ["ret_tuyet", "nong_cuc_doan"], default="on_hoa")
+
+    
         
