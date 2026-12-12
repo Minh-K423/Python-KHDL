@@ -30,7 +30,7 @@ def nap_thoi_tiet(duong_dan: str | Path) -> pd.DataFrame:
     doi_ten={"temperature_2m (°C)": "Nhiet_do_c",
              "snowfall (cm)": "Tuyet_roi_cm",
                "wind_speed_10m (km/h)": "toc_do_gio_km",
-               "rain (mm)":"Luong_mua_cm",
+               "rain (mm)":"Luong_mua_mm",
                "relative_humidity_2m (%)":"Do_am_%" }
     return df.rename(columns=doi_ten).drop(columns=["time"])
 
