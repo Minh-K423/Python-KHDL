@@ -16,14 +16,11 @@ class EmptyDataFrameError(AllKindError):
 class ColumnsMissingError(AllKindError):
     """Thong bao khi thieu cot"""
 
-class EmptyColumnError(AllKindError):
-    """Thong bao khi cot rong"""
+class EmptyColumnsError(AllKindError):
+    """Thong bao khi cot hoac danh sach cot rong"""
 
 class YAMLError(AllKindError):
     """Thong bao loi file cau hinh"""
-
-class EmptyColumnsError(AllKindError):
-    """Thong bao loi danh sach cot trong "theo" bi rong"""
 
 class LopNapDuLieu(ABC):
     """Lop dinh nghia giao dien nap du lieu tu tep"""
