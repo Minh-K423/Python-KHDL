@@ -1,8 +1,14 @@
 from abc import ABC, abstractmethod
 from pathlib import Path
+from typing import TYPE_CHECKING
+
 import numpy as np
 import pandas as pd
+from matplotlib.axes import Axes
+from matplotlib.figure import Figure
 
+if TYPE_CHECKING:  # chi dung cho chu thich kieu, tranh import vong
+    from .phan_tich import PhanTichCuuHo
 
 class AllKindError(Exception):
     """Bo loi cua do an"""
@@ -60,3 +66,44 @@ class BoPhanLoai:
 
     
         
+class BieuDo(ABC):
+    """Lop cha cua cac bieu do. Tao khung hinh va luu tep."""
+
+    ten_tep: str  # ten tep PNG, moi lop con tu dat
+
+    def __init__(self, phan_tich: "PhanTichCuuHo") -> None:
+        """Luu bo phan tich va doc ten cot tu cau hinh.
+        Tham so:
+            phan_tich: bo phan tich chua du lieu va cau hinh.
+        """
+        self._phan_tich = phan_tich
+        cau_hinh = phan_tich.cau_hinh
+        self._cot_thoi_gian = cau_hinh["thoi_diem"]
+        self._cot_ly_do = cau_hinh["ly_do"]
+        self._cac_su_co = [cau_hinh["tai_nan_y_te"], cau_hinh["tai_nan_giao_thong"]]
+
+    @abstractmethod
+    def _ve(self, truc: Axes) -> None:
+        """Ve noi dung bieu do.
+        Tham so:
+            truc: vung ve cua matplotlib.
+        """
+
+    def luu(self, thu_muc: Path) -> Path:
+        """Tao khung hinh, ve va luu thanh tep PNG.
+        Tham so:
+            thu_muc: thu muc chua tep.
+        Tra ve:
+            Duong dan cua tep vua luu.
+        """
+        # B1: tao mot khung hinh trong, rong 10 inch, cao 6 inch
+        hinh = Figure(figsize=(10, 6), layout="constrained")
+        truc = hinh.subplots()
+
+        # B2: goi ham _ve cua lop con
+        self._ve(truc)
+
+        # B3: luu hinh voi do phan giai 150 dpi
+        duong_dan = thu_muc / self.ten_tep
+        hinh.savefig(duong_dan, dpi=150)
+        return duong_dan
