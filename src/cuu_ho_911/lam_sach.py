@@ -1,5 +1,5 @@
 import pandas as pd
-from .lop_co_so import EmptyDataFrameError, ColumnsMissingError, EmptyColumnError
+from .lop_co_so import EmptyDataFrameError, ColumnsMissingError, EmptyColumnsError
 
 class Lam_sach_911:
     """loc du lieu loi va chuan hoa cac cuoc goi 911."""
@@ -27,7 +27,7 @@ class Lam_sach_911:
             raise ColumnsMissingError(f"Thieu cot: {sorted(thieu)}")
         for cot in self.COT:
             if df[cot].isna().all():
-                raise EmptyColumnError(f"Cot {cot} chua toan gia tri thieu")
+                raise EmptyColumnsError(f"Cot {cot} chua toan gia tri thieu")
         
     
     def lam_sach_bang(self, df: pd.DataFrame) -> pd.DataFrame:
@@ -98,3 +98,39 @@ def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:
         "kieu_sai":kieu_sai,
         "danh_muc_chuan_hoa":danh_muc_chuan_hoa
     }
+
+class HopNhatDuLieu:
+    """Lop hop nhat bang cuoc goi 911 da lam sach voi bang thoi tiet theo gio"""
+    cot_key={"moc_thoi_gian"}
+    cot_bat_buoc_tt={
+        "moc_thoi_gian",
+        "Nhiet_do_c",
+        "Tuyet_roi_cm",
+        "Toc_do_gio_km/h",
+        "Luong_mua_mm",
+        "Do_am_%"
+    }
+    def hop_nhat(self, df_911: pd.DataFrame,df_tt:pd.DataFrame)->pd.DataFrame:
+        """Ghep bang 911 va thoi tiet dua tren cot key la 'moc_thoi_gian' """
+        if df_911.empty:
+            raise EmptyDataFrameError("Bang du lieu 911 rong, khong the hop nhat")
+        if df_tt.empty:
+            raise EmptyDataFrameError("Bang du lieu thoi tiet rong, khong the hop nhat")
+        thieu_911=self.cot_key - set(df_911.columns)
+        if thieu_911:
+            raise ColumnsMissingError(f"Bang 911 thieu cot bat buoc de hop nhat: {sorted(thieu_911)}")
+        thieu_tt=self.cot_bat_buoc_tt - set(df_tt.columns)
+        if thieu_tt:
+            raise ColumnsMissingError(f"Bang thoi tiet thieu cot bat buoc: {sorted(thieu_tt)}")
+        bang_911=df_911.copy()
+        bang_tt=df_tt.copy()
+        bang_tt["moc_thoi_gian"]=pd.to_datetime(bang_tt["moc_thoi_gian"]).dt.floor("h")
+        df_ket_qua = pd.merge(bang_911,bang_tt,on="moc_thoi_gian",how="left")
+        return df_ket_qua
+    def __repr__(self) -> str:
+        return f"{self.__class__.__name__}()"
+
+def hop_nhat_du_lieu(df_911:pd.DataFrame, df_tt: pd.DataFrame)->pd.DataFrame:
+    """Ham goi nhanh bo hop nhat du lieu"""
+    return HopNhatDuLieu().hop_nhat(df_911,df_tt)
+
