@@ -60,8 +60,8 @@ class BoPhanLoai:
 
     def phan_loai_theo_gio(self, nhiet_do: pd.Series, tuyet_roi: pd.Series) -> np.ndarray:
         """Phan loai thoi tiet theo tung gio"""
-        ret_tuyet= (nhiet_do < self._nguong_ret) & (tuyet_roi > self._nguong_tuyet)
-        nong= nhiet_do > self._nguong_nong
+        ret_tuyet = (nhiet_do < self._nguong_ret) & (tuyet_roi > self._nguong_tuyet)
+        nong = nhiet_do > self._nguong_nong
         return np.select([ret_tuyet, nong], ["ret_tuyet", "nong_cuc_doan"], default="on_hoa")
 
     

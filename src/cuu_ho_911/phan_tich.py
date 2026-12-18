@@ -4,7 +4,7 @@ import pandas as pd
 import yaml
 from .lop_co_so import (BoPhanLoai, 
                         ColumnsMissingError, 
-                        EmptyColumnError, 
+                        EmptyColumnsError, 
                         EmptyDataFrameError, 
                         PathNotFoundError, 
                         YAMLError,
@@ -74,7 +74,7 @@ class PhanTichCuuHo:
 
         for cot in cac_cot:
             if df[cot].isna().all():
-                raise EmptyColumnError(f"Cot {cot} chua toan bo gia tri thieu")
+                raise EmptyColumnsError(f"Cot {cot} chua toan bo gia tri thieu")
 
         self._df=df.copy()
         cot_thoi_gian=self._lay_cau_hinh("thoi_diem")
@@ -96,6 +96,7 @@ class PhanTichCuuHo:
     def __len__(self) -> int:
         """Dem so dong cua bang du lieu dang phan tich"""
         return len(self._df)
+    
     def __repr__(self) -> str:
         """Tra ve cac mo ta cua PhanTichCuuHo"""
         return (f"PhanTichCuuHo(so dong: {len(self._df)}, BoPhanLoai: {self._phan_loai})")
