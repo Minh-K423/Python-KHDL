@@ -83,11 +83,28 @@ class BieuDo(ABC):
         self._cac_su_co = [cau_hinh["tai_nan_y_te"], cau_hinh["tai_nan_giao_thong"]]
 
     @abstractmethod
-    def _ve(self, truc: Axes) -> None:
+    def _ve(self, ax: Axes) -> None:
         """Ve noi dung bieu do.
         Tham so:
-            truc: vung ve cua matplotlib.
+            ax: vung ve cua matplotlib.
         """
+
+    def _trung_binh_ngay(self, du_lieu: pd.DataFrame, so_ngay: dict[str, int],
+                         su_co: str, nhom: str) -> float:
+        """Tinh so cuoc goi trung binh moi ngay cua mot su co trong mot nhom thoi tiet.
+        Tham so:
+            du_lieu: bang da gan nhan, co cot nhom_thoi_tiet.
+            so_ngay: so ngay cua tung nhom thoi tiet.
+            su_co: ten su co dang xet.
+            nhom: ma nhom thoi tiet dang xet.
+        Tra ve:
+            So cuoc goi chia cho so ngay cua nhom, bang 0.0 neu nhom khong co ngay nao.
+        """
+        if so_ngay[nhom] == 0:
+            return 0.0
+        dung_su_co = du_lieu[self._cot_ly_do] == su_co
+        dung_nhom = du_lieu["nhom_thoi_tiet"] == nhom
+        return float((dung_su_co & dung_nhom).sum()) / so_ngay[nhom]
 
     def luu(self, thu_muc: Path) -> Path:
         """Tao khung hinh, ve va luu thanh tep PNG.
@@ -96,14 +113,18 @@ class BieuDo(ABC):
         Tra ve:
             Duong dan cua tep vua luu.
         """
-        # B1: tao mot khung hinh trong, rong 10 inch, cao 6 inch
-        hinh = Figure(figsize=(10, 6), layout="constrained")
-        truc = hinh.subplots()
+        # Buoc 1: dung khung (fig) va o ve (ax)
+        fig, ax = plt.subplots(figsize=(8, 4.5), layout="constrained")
 
-        # B2: goi ham _ve cua lop con
-        self._ve(truc)
+        # Buoc 2-3: lop con ve net ve, dat ten o ve va nhan truc
+        self._ve(ax)
 
-        # B3: luu hinh voi do phan giai 150 dpi
+        # Buoc 4: luoi ngang, day luoi xuong duoi cac net ve
+        ax.grid(axis="y", linestyle="--", alpha=0.6)
+        ax.set_axisbelow(True)
+
+        # Buoc 7: luu bang fig (khong dung plt.savefig) roi dong hinh de tra bo nho
         duong_dan = thu_muc / self.ten_tep
-        hinh.savefig(duong_dan, dpi=150)
+        fig.savefig(duong_dan, dpi=150, bbox_inches="tight")
+        plt.close(fig)
         return duong_dan
