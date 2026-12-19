@@ -1,0 +1,37 @@
+from pathlib import Path
+
+import yaml
+
+from .lop_co_so import PathNotFoundError, YAMLError
+
+CAU_HINH = Path("cau_hinh.yaml")
+
+
+def doc_cau_hinh(muc: str = "phan_tich", duong_dan: Path = CAU_HINH) -> dict[str, object]:
+    """Doc mot muc trong file cau_hinh.yaml.
+
+    Tham so:
+        muc: ten muc can doc, vi du "phan_tich" hoac "duong_dan".
+        duong_dan: duong dan toi file cau_hinh.yaml.
+
+    Tra ve:
+        Tu dien chua cac tham so cua muc do.
+
+    Ngoai le:
+        PathNotFoundError: loi khong tim thay tep cau_hinh.
+        YAMLError: loi khi file khong co muc can doc hoac sai dinh dang.
+    """
+    if not duong_dan.is_file():
+        raise PathNotFoundError(f"Khong tim thay file cau hinh: {duong_dan}")
+
+    with duong_dan.open("r", encoding="utf-8") as tep:
+        du_lieu = yaml.safe_load(tep)
+
+    if not isinstance(du_lieu, dict) or muc not in du_lieu:
+        raise YAMLError(f"File {duong_dan} khong co muc {muc}")
+
+    noi_dung = du_lieu[muc]
+    if not isinstance(noi_dung, dict):
+        raise YAMLError(f"Muc {muc} trong {duong_dan} khong phai la dict")
+
+    return noi_dung
