@@ -1,5 +1,7 @@
+import os
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 from matplotlib.axes import Axes
 
@@ -12,9 +14,9 @@ TEN_NHOM = {
     "ret_tuyet": "Rét có tuyết",
     "nong_cuc_doan": "Nóng cực đoan",
 }
-# Moi nhom thoi tiet mot mau khac nhau de ba hinh thong nhat voi nhau
-MAU_NHOM = {"on_hoa": "tab:green", "ret_tuyet": "tab:blue", "nong_cuc_doan": "tab:red"}
-DO_RONG_COT = 0.25
+
+# Mau co dinh cho tung nhom, dung chung ca ba hinh (xam la moc so sanh)
+MAU_NHOM = {"on_hoa": "#9e9e9e", "ret_tuyet": "#4c72b0", "nong_cuc_doan": "#c62828"}
 
 
 class BieuDoTrungBinhNgay(BieuDo):
@@ -22,37 +24,31 @@ class BieuDoTrungBinhNgay(BieuDo):
 
     ten_tep = "h1_trung_binh_ngay.png"
 
-    def _ve(self, truc: Axes) -> None:
-        """Ve cac cot dung canh nhau, moi mau la mot nhom thoi tiet."""
+    def _ve(self, ax: Axes) -> None:
+        """Ve moi nhom thoi tiet thanh mot loat cot, lech sang hai ben."""
         du_lieu, so_ngay = self._phan_tich.gan_nhan_ngay()
-        so_thu_tu_cot = 0
+        cac_nhom = [nhom for nhom in TEN_NHOM if so_ngay[nhom] > 0]
 
-        for nhom, ten_nhom in TEN_NHOM.items():
-            if so_ngay[nhom] == 0:
-                continue
-            vi_tri = []
-            chieu_cao = []
-            for i, su_co in enumerate(self._cac_su_co):
-                dung_su_co = du_lieu[self._cot_ly_do] == su_co
-                dung_nhom = du_lieu["nhom_thoi_tiet"] == nhom
-                so_cuoc_goi = (dung_su_co & dung_nhom).sum()
+        x = np.arange(len(self._cac_su_co))  # mot vi tri cho moi su co
+        rong = 0.8 / len(cac_nhom)
+        cao_nhat = 0.0
 
-                # Dich cot sang phai de cac nhom khong de len nhau
-                vi_tri.append(i + so_thu_tu_cot * DO_RONG_COT)
-                chieu_cao.append(so_cuoc_goi / so_ngay[nhom])
+        for k, nhom in enumerate(cac_nhom):
+            chieu_cao = [self._trung_binh_ngay(du_lieu, so_ngay, su_co, nhom)
+                         for su_co in self._cac_su_co]
+            lech = (k - (len(cac_nhom) - 1) / 2) * rong
+            thanh = ax.bar(x + lech, chieu_cao, width=rong,
+                           label=TEN_NHOM[nhom], color=MAU_NHOM[nhom])
+            ax.bar_label(thanh, fmt="%.1f", padding=2, fontsize=9)
+            cao_nhat = max(cao_nhat, max(chieu_cao))
 
-            cot = truc.bar(vi_tri, chieu_cao, width=DO_RONG_COT,
-                           label=ten_nhom, color=MAU_NHOM[nhom])
-            truc.bar_label(cot, fmt="%.1f")  # ghi so tren dau cot
-            so_thu_tu_cot += 1
-
-        # Dat ten su co vao giua cum cot
-        giua_cum = (so_thu_tu_cot - 1) * DO_RONG_COT / 2
-        truc.set_xticks([giua_cum, 1 + giua_cum], self._cac_su_co)
-        truc.set_title("Số cuộc gọi trung bình mỗi ngày")
-        truc.set_xlabel("Loại sự cố")
-        truc.set_ylabel("Cuộc gọi/ngày")
-        truc.legend(title="Thời tiết")
+        ax.set_xticks(x)
+        ax.set_xticklabels(self._cac_su_co)
+        ax.set_ylim(0, cao_nhat * 1.12)  # chua cho cho so ghi tren dau cot
+        ax.set_xlabel("Loại sự cố")
+        ax.set_ylabel("Số cuộc gọi trung bình mỗi ngày")
+        ax.set_title("Số cuộc gọi trung bình mỗi ngày theo thời tiết")
+        ax.legend(title="Thời tiết")
 
 
 class BieuDoPhanTramTang(BieuDo):
@@ -60,40 +56,40 @@ class BieuDoPhanTramTang(BieuDo):
 
     ten_tep = "h2_phan_tram_thay_doi.png"
 
-    def _ve(self, truc: Axes) -> None:
-        """Ve cot phan tram thay doi cho ngay ret va ngay nong."""
+    def _ve(self, ax: Axes) -> None:
+        """Ve cot phan tram thay doi cua ngay ret va ngay nong."""
         du_lieu, so_ngay = self._phan_tich.gan_nhan_ngay()
-        so_thu_tu_cot = 0
-        for nhom in ("ret_tuyet", "nong_cuc_doan"):
-            vi_tri = []
-            chieu_cao = []
-            for i, su_co in enumerate(self._cac_su_co):
-                dung_su_co = du_lieu[self._cot_ly_do] == su_co
-                goi_on_hoa = (dung_su_co & (du_lieu["nhom_thoi_tiet"] == "on_hoa")).sum()
-                goi_cuc_doan = (dung_su_co & (du_lieu["nhom_thoi_tiet"] == nhom)).sum()
-                if so_ngay[nhom] == 0 or goi_on_hoa == 0:
-                    continue
-                moc = goi_on_hoa / so_ngay["on_hoa"]
-                cuc_doan = goi_cuc_doan / so_ngay[nhom]
-                vi_tri.append(i + so_thu_tu_cot * DO_RONG_COT)
-                chieu_cao.append(self._phan_tich.phan_tram_tang(cuc_doan, moc))
-            if not chieu_cao:
-                continue
-            cot = truc.bar(vi_tri, chieu_cao, width=DO_RONG_COT,
-                           label=TEN_NHOM[nhom], color=MAU_NHOM[nhom])
-            truc.bar_label(cot, fmt="%+.1f%%")
-            so_thu_tu_cot += 1
-        if so_thu_tu_cot == 0:
-            truc.text(0.5, 0.5, "Không đủ dữ liệu để so sánh",
-                      ha="center", transform=truc.transAxes)
+        cac_nhom = [nhom for nhom in ("ret_tuyet", "nong_cuc_doan") if so_ngay[nhom] > 0]
+        x = np.arange(len(self._cac_su_co))
+        ax.axhline(0, color="black", linewidth=0.8)  # moc 0%: bang ngay on hoa
+
+        if so_ngay["on_hoa"] == 0 or not cac_nhom:
+            ax.text(0.5, 0.5, "Không đủ dữ liệu để so sánh",
+                    ha="center", transform=ax.transAxes)
         else:
-            truc.legend(title="Thời tiết")
-        giua_cum = max(so_thu_tu_cot - 1, 0) * DO_RONG_COT / 2
-        truc.set_xticks([giua_cum, 1 + giua_cum], self._cac_su_co)
-        truc.axhline(0, color="black", linewidth=0.8)  # duong moc 0%
-        truc.set_title("Thay đổi so với ngày ôn hòa")
-        truc.set_xlabel("Loại sự cố")
-        truc.set_ylabel("Thay đổi (%)")
+            rong = 0.8 / len(cac_nhom)
+            tat_ca = []
+            for k, nhom in enumerate(cac_nhom):
+                chieu_cao = []
+                for su_co in self._cac_su_co:
+                    moc = self._trung_binh_ngay(du_lieu, so_ngay, su_co, "on_hoa")
+                    cuc_doan = self._trung_binh_ngay(du_lieu, so_ngay, su_co, nhom)
+                    chieu_cao.append(self._phan_tich.phan_tram_tang(cuc_doan, moc))
+                lech = (k - (len(cac_nhom) - 1) / 2) * rong
+                thanh = ax.bar(x + lech, chieu_cao, width=rong,
+                               label=TEN_NHOM[nhom], color=MAU_NHOM[nhom])
+                ax.bar_label(thanh, fmt="%+.1f%%", padding=2, fontsize=9)
+                tat_ca += chieu_cao
+            thap, cao = min(0, min(tat_ca)), max(0, max(tat_ca))
+            le = (cao - thap) * 0.12 or 1  # chua cho cho so ghi o ca hai dau cot
+            ax.set_ylim(thap - le, cao + le)
+            ax.legend(title="Thời tiết")
+
+        ax.set_xticks(x)
+        ax.set_xticklabels(self._cac_su_co)
+        ax.set_xlabel("Loại sự cố")
+        ax.set_ylabel("Thay đổi so với ngày ôn hòa (%)")
+        ax.set_title("Mức tăng cuộc gọi vào ngày thời tiết cực đoan")
 
 
 class BieuDoTheoGio(BieuDo):
@@ -101,32 +97,29 @@ class BieuDoTheoGio(BieuDo):
 
     ten_tep = "h3_theo_gio.png"
 
-    def _ve(self, truc: Axes) -> None:
-        """Ve moi nhom thoi tiet thanh mot duong."""
+    def _ve(self, ax: Axes) -> None:
+        """Ve moi nhom thoi tiet thanh mot duong, kem duong doc o gio cao diem."""
         du_lieu, so_ngay = self._phan_tich.gan_nhan_ngay()
-
-        # Chi giu hai loai su co can xet
-        du_lieu = du_lieu[du_lieu[self._cot_ly_do].isin(self._cac_su_co)]
+        du_lieu = du_lieu[du_lieu[self._cot_ly_do].isin(self._cac_su_co)]  # hai su co can xet
         cac_gio = list(range(24))
 
         for nhom, ten_nhom in TEN_NHOM.items():
             if so_ngay[nhom] == 0:
                 continue
-            cuoc_goi_nhom = du_lieu[du_lieu["nhom_thoi_tiet"] == nhom]
-            gio_cua_cuoc_goi = cuoc_goi_nhom[self._cot_thoi_gian].dt.hour
-            trung_binh = []
-            for gio in cac_gio:
-                so_cuoc_goi = (gio_cua_cuoc_goi == gio).sum()
-                trung_binh.append(so_cuoc_goi / so_ngay[nhom])
-            truc.plot(cac_gio, trung_binh, marker="o",
-                      label=ten_nhom, color=MAU_NHOM[nhom])
-        truc.set_title("Cuộc gọi tim mạch và tai nạn theo giờ")
-        truc.set_xlabel("Giờ trong ngày")
-        truc.set_ylabel("Cuộc gọi/ngày")
-        truc.set_xticks(cac_gio)
-        truc.set_ylim(bottom=0)
-        truc.legend(title="Thời tiết")
+            gio = du_lieu.loc[du_lieu["nhom_thoi_tiet"] == nhom,
+                              self._cot_thoi_gian].dt.hour
+            trung_binh = [(gio == g).sum() / so_ngay[nhom] for g in cac_gio]
+            ax.plot(cac_gio, trung_binh, marker="o", markersize=4,
+                    label=ten_nhom, color=MAU_NHOM[nhom])
+        gio_cao_diem = int(du_lieu[self._cot_thoi_gian].dt.hour.value_counts().idxmax())
+        ax.axvline(gio_cao_diem, color="#c62828", linestyle="--", linewidth=1,
+                   label=f"giờ cao điểm: {gio_cao_diem}h")
 
+        ax.set_xticks(cac_gio)
+        ax.set_xlabel("Giờ trong ngày")
+        ax.set_ylabel("Số cuộc gọi trung bình mỗi ngày")
+        ax.set_title("Cuộc gọi tim mạch và tai nạn theo giờ")
+        ax.legend(title="Thời tiết")
 
 def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
     """Ve ca ba bieu do.
@@ -145,8 +138,8 @@ def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
     if not df[cau_hinh["ly_do"]].isin(cac_su_co).any():
         raise EmptyDataFrameError(f"Khong co cuoc goi nao thuoc su co: {cac_su_co}")
 
+    os.makedirs(thu_muc_ra, exist_ok=True)  # tao thu muc neu chua co
     thu_muc = Path(thu_muc_ra)
-    thu_muc.mkdir(parents=True, exist_ok=True)
 
     cac_bieu_do = [
         BieuDoTrungBinhNgay(phan_tich),

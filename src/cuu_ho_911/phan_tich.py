@@ -56,7 +56,7 @@ class PhanTichCuuHo:
         Ngoai le:
             EmptyDataFrameError: loi bang du lieu truyen vao bi rong
             ColumnsMissingError: loi thieu cot bat buoc theo cau hinh
-            EmptyColumnError: loi cot bat buoc chua toan bo gia tri thieu
+            EmptyColumnsError: loi cot bat buoc chua toan bo gia tri thieu
         """
         if df is None or df.empty:
             raise EmptyDataFrameError("Bang du lieu bi rong")
@@ -93,6 +93,11 @@ class PhanTichCuuHo:
             raise YAMLError(f"Khoa {khoa} bi thieu hoac bi sai")
         return gia_tri
 
+    @property
+    def cau_hinh(self) -> dict[str, object]:
+        """Tra ve ban sao cau hinh phan tich"""
+        return dict(self._cau_hinh)
+
     def __len__(self) -> int:
         """Dem so dong cua bang du lieu dang phan tich"""
         return len(self._df)
@@ -116,7 +121,7 @@ class PhanTichCuuHo:
         ty_le=((cuc_doan-binh_thuong)/binh_thuong)*100.0
         return round(float(ty_le),2)
 
-    def _gan_nhan_ngay(self) -> tuple[pd.DataFrame, dict[str, int]]:
+    def gan_nhan_ngay(self) -> tuple[pd.DataFrame, dict[str, int]]:
         """Goi BoPhanLoai de gan nhan thoi tiet tung gio xong tong hop theo ngay
         Tra ve:
             Cap (DataFrame chua cot 'nhom_thoi_tiet', tu dien chua so ngay moi nhom)
@@ -215,7 +220,7 @@ class PhanTichCuuHo:
         su_co_y_te=self._lay_cau_hinh("tai_nan_y_te")
         su_co_giao_thong=self._lay_cau_hinh("tai_nan_giao_thong")
 
-        df_gan_nhan, so_ngay = self._gan_nhan_ngay()
+        df_gan_nhan, so_ngay = self.gan_nhan_ngay()
         tim_on_hoa=self._trung_binh_ngay(df_gan_nhan, so_ngay, su_co_y_te, "on_hoa")
         tim_ret=self._trung_binh_ngay(df_gan_nhan, so_ngay, su_co_y_te, "ret_tuyet")
         tim_nong=self._trung_binh_ngay(df_gan_nhan, so_ngay, su_co_y_te, "nong_cuc_doan")
@@ -252,7 +257,7 @@ class PhanTichCuuHo:
             "ty_le_cuoc_goi_gio_cao_diem": ty_le_cao_diem
         }
 
-def _tao_bo_phan_tich(df: pd.DataFrame) -> PhanTichCuuHo:
+def tao_bo_phan_tich(df: pd.DataFrame) -> PhanTichCuuHo:
     """Khoi tao BoPhanLoai tu cau hinh mac dinh trong file cau_hinh
     Tham so:
         df: bang du lieu
@@ -260,7 +265,7 @@ def _tao_bo_phan_tich(df: pd.DataFrame) -> PhanTichCuuHo:
     Tra ve:
         PhanTichCuuHo chua cac tham so tuong ung
     """
-    cau_hinh=_doc_cau_hinh()
+    cau_hinh=_doc_cau_hinh("phan_tich")
     bo_phan_loai=BoPhanLoai(nguong_ret=float(cau_hinh["nguong_ret"]),
                             nguong_tuyet=float(cau_hinh["nguong_tuyet"]),
                             nguong_nong=float(cau_hinh["nguong_nong"])
@@ -280,7 +285,7 @@ def tong_hop(df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
         ColumnsMissingError: loi thieu cot phan tich
         EmptyColumnsError: loi cot phan tich bi rong   
     """
-    return _tao_bo_phan_tich(df).tong_hop(theo)    
+    return tao_bo_phan_tich(df).tong_hop(theo)    
 
 def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
     """Phan tich du lieu va tra ve cac thong so de tra loi cau hoi nghien cuu
@@ -294,7 +299,7 @@ def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
         EmptyDataFrameError: loi bang du lieu dang xet bi rong
         ColumnsMissingError: loi thieu cot phan tich
     """
-    return _tao_bo_phan_tich(df).tra_loi_cau_hoi()
+    return tao_bo_phan_tich(df).tra_loi_cau_hoi()
 
     
 

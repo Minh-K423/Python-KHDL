@@ -1,3 +1,4 @@
+import os
 from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -124,7 +125,7 @@ class BieuDo(ABC):
         ax.set_axisbelow(True)
 
         # Buoc 7: luu bang fig (khong dung plt.savefig) roi dong hinh de tra bo nho
-        duong_dan = thu_muc / self.ten_tep
+        duong_dan = Path(os.path.join(thu_muc, self.ten_tep))
         fig.savefig(duong_dan, dpi=150, bbox_inches="tight")
         plt.close(fig)
         return duong_dan
