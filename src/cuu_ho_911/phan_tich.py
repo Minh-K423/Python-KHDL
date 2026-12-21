@@ -166,11 +166,11 @@ class PhanTichCuuHo:
         )
 
 
-    def _trung_binh_ngay(self, 
-                         df_gan_nhan: pd.DataFrame, 
-                         so_ngay: dict[str, int], 
-                         su_co: str, 
-                         nhom_thoi_tiet: str) -> float:
+    def trung_binh_ngay(self, 
+                        df_gan_nhan: pd.DataFrame, 
+                        so_ngay: dict[str, int], 
+                        su_co: str, 
+                        nhom_thoi_tiet: str) -> float:
         """Tinh so cuoc goi trung binh moi ngay cho 1 su co va nhom thoi tiet
         Tham so:
             df_gan_nhan: DataFrame da duoc gan nhan
@@ -179,14 +179,37 @@ class PhanTichCuuHo:
             nhom_thoi_tiet: ten nhom thoi tiet dang xet
 
         Tra ve:
-            Trung binh so cuoc goi theo ngay
+            Trung binh so cuoc goi theo ngay (khong lam tron)
         """
         tong_ngay=so_ngay.get(nhom_thoi_tiet, 0)
         if tong_ngay==0:
             return 0.0
 
-        bo_loc = self.dk_su_co[df_gan_nhan, su_co] & (df_gan_nhan["nhom_thoi_tiet"] == nhom_thoi_tiet)
+        bo_loc = self.dk_su_co(df_gan_nhan, su_co) & (df_gan_nhan["nhom_thoi_tiet"] == nhom_thoi_tiet)
         return float(int(bo_loc.sum())/tong_ngay)
+
+    def tinh_gio_cao_diem(self, df: pd.DataFrame | None = None) -> tuple[int, int, float]:
+        """Tinh gio cao diem, so ca va ty le (%) tren hai nhom su co muc tieu.
+        Tham so:
+            df: bang du lieu can tinh (mac dinh dung self._df).
+
+        Tra ve:
+            Bo (gio_cao_diem, so_ca_cao_diem, ty_le_phan_tram).
+
+        Ngoai le:
+            EmptyDataFrameError: khi khong co cuoc goi nao thuoc hai nhom su co muc tieu.
+        """
+        du_lieu = self._df if df is None else df
+        du_lieu_su_co = du_lieu[self.dk_tat_ca_su_co(du_lieu)]
+        if du_lieu_su_co.empty:
+            raise EmptyDataFrameError("Du lieu de tinh gio cao diem bi rong")
+
+        cot_thoi_gian = self._lay_cau_hinh("thoi_diem")
+        dem_gio = du_lieu_su_co[cot_thoi_gian].dt.hour.value_counts()
+        gio_cao_diem = int(dem_gio.idxmax())
+        so_ca_cao_diem = int(dem_gio.max())
+        ty_le_cao_diem = round(float(so_ca_cao_diem) / len(du_lieu_su_co) * 100.0, 2)
+        return gio_cao_diem, so_ca_cao_diem, ty_le_cao_diem
 
     def tong_hop(self,
                  theo: list[str]) -> pd.DataFrame:
@@ -235,36 +258,29 @@ class PhanTichCuuHo:
         Ngoai le:
             EmptyDataFrameError: loi du lieu de tinh gio cao diem bi rong
         """
-        cot_thoi_gian=self._lay_cau_hinh("thoi_diem")
-
         df_gan_nhan, so_ngay = self.gan_nhan_ngay()
-        tim_on_hoa=self._trung_binh_ngay(df_gan_nhan, so_ngay, "tai_nan_y_te", "on_hoa")
-        tim_ret=self._trung_binh_ngay(df_gan_nhan, so_ngay, "tai_nan_y_te", "ret_tuyet")
-        tim_nong=self._trung_binh_ngay(df_gan_nhan, so_ngay, "tai_nan_y_te", "nong_cuc_doan")
-        xe_on_hoa=self._trung_binh_ngay(df_gan_nhan, so_ngay, "tai_nan_giao_thong", "on_hoa")
-        xe_ret=self._trung_binh_ngay(df_gan_nhan, so_ngay, "tai_nan_giao_thong", "ret_tuyet")
-        xe_nong=self._trung_binh_ngay(df_gan_nhan, so_ngay, "tai_nan_giao_thong", "nong_cuc_doan")
+        tim_on_hoa=self.trung_binh_ngay(df_gan_nhan, so_ngay, "tai_nan_y_te", "on_hoa")
+        tim_ret=self.trung_binh_ngay(df_gan_nhan, so_ngay, "tai_nan_y_te", "ret_tuyet")
+        tim_nong=self.trung_binh_ngay(df_gan_nhan, so_ngay, "tai_nan_y_te", "nong_cuc_doan")
+        xe_on_hoa=self.trung_binh_ngay(df_gan_nhan, so_ngay, "tai_nan_giao_thong", "on_hoa")
+        xe_ret=self.trung_binh_ngay(df_gan_nhan, so_ngay, "tai_nan_giao_thong", "ret_tuyet")
+        xe_nong=self.trung_binh_ngay(df_gan_nhan, so_ngay, "tai_nan_giao_thong", "nong_cuc_doan")
 
-        dem_gio=df_gan_nhan[cot_thoi_gian].dt.hour.value_counts()
-        if dem_gio.empty:
-            raise EmptyDataFrameError("Du lieu de tinh gio cao diem bi rong")
-        gio_cao_diem = int(dem_gio.idxmax())
-        so_ca_cao_diem = int(dem_gio.max())
-        ty_le_cao_diem= round((float(so_ca_cao_diem)/len(df_gan_nhan)*100),2)
+        gio_cao_diem, so_ca_cao_diem, ty_le_cao_diem = self.tinh_gio_cao_diem(df_gan_nhan)
         return {
             "so_ngay_on_hoa": so_ngay["on_hoa"],
             "so_ngay_ret_tuyet": so_ngay["ret_tuyet"],
             "so_ngay_nong_cuc_doan": so_ngay["nong_cuc_doan"],
-            "trung_binh_ngay_tim_mach_on_hoa": tim_on_hoa,
-            "trung_binh_ngay_tim_mach_ret_tuyet": tim_ret,
-            "trung_binh_ngay_tim_mach_nong_cuc_doan": tim_nong,
+            "trung_binh_ngay_tim_mach_on_hoa": round(tim_on_hoa, 2),
+            "trung_binh_ngay_tim_mach_ret_tuyet": round(tim_ret, 2),
+            "trung_binh_ngay_tim_mach_nong_cuc_doan": round(tim_nong, 2),
             "%_tim_tang_ret_tuyet_so_voi_on_hoa": 
             self.phan_tram_tang(tim_ret, tim_on_hoa),
             "%_tim_tang_nong_cuc_doan_so_voi_on_hoa": 
             self.phan_tram_tang(tim_nong, tim_on_hoa),
-            "trung_binh_ngay_tai_nan_on_hoa": xe_on_hoa,
-            "trung_binh_ngay_tai_nan_ret_tuyet": xe_ret,
-            "trung_binh_ngay_tai_nan_nong_cuc_doan": xe_nong,
+            "trung_binh_ngay_tai_nan_on_hoa": round(xe_on_hoa, 2),
+            "trung_binh_ngay_tai_nan_ret_tuyet": round(xe_ret, 2),
+            "trung_binh_ngay_tai_nan_nong_cuc_doan": round(xe_nong, 2),
             "%_tai_nan_tang_ret_tuyet_so_voi_on_hoa": 
             self.phan_tram_tang(xe_ret, xe_on_hoa),
             "%_tai_nan_tang_nong_cuc_doan_so_voi_on_hoa": 

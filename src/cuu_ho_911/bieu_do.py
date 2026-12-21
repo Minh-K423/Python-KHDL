@@ -39,7 +39,7 @@ class BieuDoTrungBinhNgay(BieuDo):
             cao_nhat = 0.0
 
             for k, nhom in enumerate(cac_nhom):
-                chieu_cao = [self._phan_tich._trung_binh_ngay(du_lieu, so_ngay, su_co, nhom)
+                chieu_cao = [self._phan_tich.trung_binh_ngay(du_lieu, so_ngay, su_co, nhom)
                              for su_co in self._cac_su_co]
                 lech = (k - (len(cac_nhom) - 1) / 2) * rong
                 thanh = ax.bar(x + lech, chieu_cao, width=rong,
@@ -78,8 +78,8 @@ class BieuDoPhanTramTang(BieuDo):
             for k, nhom in enumerate(cac_nhom):
                 chieu_cao = []
                 for su_co in self._cac_su_co:
-                    moc = self._phan_tich._trung_binh_ngay(du_lieu, so_ngay, su_co, "on_hoa")
-                    cuc_doan = self._phan_tich._trung_binh_ngay(du_lieu, so_ngay, su_co, nhom)
+                    moc = self._phan_tich.trung_binh_ngay(du_lieu, so_ngay, su_co, "on_hoa")
+                    cuc_doan = self._phan_tich.trung_binh_ngay(du_lieu, so_ngay, su_co, nhom)
                     chieu_cao.append(self._phan_tich.phan_tram_tang(cuc_doan, moc))
                 lech = (k - (len(cac_nhom) - 1) / 2) * rong
                 thanh = ax.bar(x + lech, chieu_cao, width=rong,
@@ -92,7 +92,7 @@ class BieuDoPhanTramTang(BieuDo):
             ax.legend(title="Thời tiết")
 
         ax.set_xticks(x)
-        ax.set_xticklabels(self._cac_su_co)
+        ax.set_xticklabels(self._nhan_su_co)
         ax.set_xlabel("Loại sự cố")
         ax.set_ylabel("Thay đổi so với ngày ôn hòa (%)")
         ax.set_title("Mức tăng cuộc gọi vào ngày thời tiết cực đoan")
@@ -106,7 +106,7 @@ class BieuDoTheoGio(BieuDo):
     def _ve(self, ax: Axes) -> None:
         """Ve moi nhom thoi tiet thanh mot duong, kem duong doc o gio cao diem."""
         du_lieu, so_ngay = self._phan_tich.gan_nhan_ngay()
-        du_lieu = du_lieu[du_lieu[self._cot_ly_do].isin(self._cac_su_co)]  # hai su co can xet
+        du_lieu = du_lieu[self._phan_tich.dk_tat_ca_su_co(du_lieu)]  # hai su co can xet
         cac_gio = list(range(24))
 
         co_duong = False
@@ -120,15 +120,15 @@ class BieuDoTheoGio(BieuDo):
                     label=ten_nhom, color=MAU_NHOM[nhom])
             co_duong = True
 
-        dem_gio = du_lieu[self._cot_thoi_gian].dt.hour.value_counts()
-        if not dem_gio.empty:
-            gio_cao_diem = int(dem_gio.idxmax())
+        try:
+            gio_cao_diem, _, _ = self._phan_tich.tinh_gio_cao_diem(du_lieu)
             ax.axvline(gio_cao_diem, color="#c62828", linestyle="--", linewidth=1,
                        label=f"giờ cao điểm: {gio_cao_diem}h")
             co_duong = True
-        elif not co_duong:
-            ax.text(0.5, 0.5, "Không có dữ liệu để hiển thị",
-                    ha="center", va="center", transform=ax.transAxes)
+        except EmptyDataFrameError:
+            if not co_duong:
+                ax.text(0.5, 0.5, "Không có dữ liệu để hiển thị",
+                        ha="center", va="center", transform=ax.transAxes)
 
         ax.set_xticks(cac_gio)
         ax.set_xlabel("Giờ trong ngày")
@@ -149,10 +149,8 @@ def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
         ColumnsMissingError: khi thieu cot bat buoc.
     """
     phan_tich = tao_bo_phan_tich(df)
-    cau_hinh = phan_tich.cau_hinh
-    cac_su_co = [cau_hinh["tai_nan_y_te"], cau_hinh["tai_nan_giao_thong"]]
-    if not df[cau_hinh["ly_do"]].isin(cac_su_co).any():
-        raise EmptyDataFrameError(f"Khong co cuoc goi nao thuoc su co: {cac_su_co}")
+    if not phan_tich.dk_tat_ca_su_co(df).any():
+        raise EmptyDataFrameError("Khong co cuoc goi nao thuoc hai nhom su co muc tieu")
 
     os.makedirs(thu_muc_ra, exist_ok=True)  # tao thu muc neu chua co
     thu_muc = Path(thu_muc_ra)

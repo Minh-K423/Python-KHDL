@@ -81,9 +81,11 @@ def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:
     hop_le = khong_trung[~loi_toa_do]
     loi_thoi_gian = pd.to_datetime(hop_le["timeStamp"], errors="coerce").isna()
     hop_le_hon= hop_le[~loi_thoi_gian]
-    kieu_sai= int(
-        loi_toa_do.sum()+loi_thoi_gian.sum()+hop_le_hon["zip"].notna().sum()
-        )
+    loi_zip = (
+        hop_le_hon["zip"].notna()
+        & pd.to_numeric(hop_le_hon["zip"], errors="coerce").isna()
+    )
+    kieu_sai = int(loi_toa_do.sum() + loi_thoi_gian.sum() + loi_zip.sum())
     gia_tri_thieu= int(hop_le_hon[["zip", "twp"]].isna().sum().sum())
     twp_hop_le=hop_le_hon["twp"].dropna().astype(str)
     loi_twp= twp_hop_le != twp_hop_le.str.strip().str.upper()
