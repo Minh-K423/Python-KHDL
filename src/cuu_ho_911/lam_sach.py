@@ -125,7 +125,7 @@ class HopNhatDuLieu:
         bang_911=df_911.copy()
         bang_tt=df_tt.copy()
         bang_tt["moc_thoi_gian"]=pd.to_datetime(bang_tt["moc_thoi_gian"]).dt.floor("h")
-        df_ket_qua = pd.merge(bang_911,bang_tt,on="moc_thoi_gian",how="left")
+        df_ket_qua = pd.merge(bang_911,bang_tt,on="moc_thoi_gian",how="inner")
         return df_ket_qua
     def __repr__(self) -> str:
         return f"{self.__class__.__name__}()"

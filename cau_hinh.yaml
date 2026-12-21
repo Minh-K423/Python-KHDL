@@ -11,14 +11,26 @@ phan_tich:
   nguong_ret: 0.0
   nguong_tuyet: 0.0
   nguong_nong: 32.0
-  on_hoa_min: 15.0
-  on_hoa_max: 25.0
+
   thoi_diem: "moc_thoi_gian"
   nhiet_do: "Nhiet_do_c"
   tuyet_roi: "Tuyet_roi_cm"
   gio: "Toc_do_gio_km/h"
   mua: "Luong_mua_mm"
   do_am: "Do_am_%"
+
+  nhom_su_co: "nhom_su_co"
   ly_do: "chi_tiet_su_co"
-  tai_nan_y_te: "CARDIAC EMERGENCY"
-  tai_nan_giao_thong: "VEHICLE ACCIDENT"
+  tai_nan_y_te:
+    ten_hien_thi: "Đau tim / Đột quỵ"
+    nhom: ["EMS", "Traffic", "Fire"]          # Option B (all agencies) | set "EMS" for Option A
+    chi_tiet:
+      - "CARDIAC EMERGENCY"
+      - "CVA/STROKE"
+      - "CARDIAC ARREST"
+  tai_nan_giao_thong:
+    ten_hien_thi: "Tai nạn giao thông"
+    nhom: ["EMS", "Traffic", "Fire"]          # Option B (all agencies) | set "Traffic" for Option A
+    chi_tiet:
+      - "VEHICLE ACCIDENT"
+

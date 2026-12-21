@@ -64,9 +64,8 @@ class BoPhanLoai:
         """Phan loai thoi tiet theo tung gio"""
         ret_tuyet = (nhiet_do < self._nguong_ret) & (tuyet_roi > self._nguong_tuyet)
         nong = nhiet_do > self._nguong_nong
-        return np.select([ret_tuyet, nong], ["ret_tuyet", "nong_cuc_doan"], default="on_hoa")
-
-    
+        thieu_nhiet_do = nhiet_do.isna() | tuyet_roi.isna() # Loc cac gia tri bi rong
+        return np.select([thieu_nhiet_do, ret_tuyet, nong], ["khong_ro", "ret_tuyet", "nong_cuc_doan"], default = "on_hoa")
         
 class BieuDo(ABC):
     """Lop cha cua cac bieu do. Tao khung hinh va luu tep."""
@@ -82,7 +81,11 @@ class BieuDo(ABC):
         cau_hinh = phan_tich.cau_hinh
         self._cot_thoi_gian = cau_hinh["thoi_diem"]
         self._cot_ly_do = cau_hinh["ly_do"]
-        self._cac_su_co = [cau_hinh["tai_nan_y_te"], cau_hinh["tai_nan_giao_thong"]]
+        self._cac_su_co = ["tai_nan_y_te", "tai_nan_giao_thong"]
+        self._nhan_su_co = [
+            cau_hinh[khoa].get("ten_hien_thi", khoa) for khoa in self._cac_su_co
+        ]
+
 
     @abstractmethod
     def _ve(self, ax: Axes) -> None:
@@ -90,23 +93,6 @@ class BieuDo(ABC):
         Tham so:
             ax: vung ve cua matplotlib.
         """
-
-    def _trung_binh_ngay(self, du_lieu: pd.DataFrame, so_ngay: dict[str, int],
-                         su_co: str, nhom: str) -> float:
-        """Tinh so cuoc goi trung binh moi ngay cua mot su co trong mot nhom thoi tiet.
-        Tham so:
-            du_lieu: bang da gan nhan, co cot nhom_thoi_tiet.
-            so_ngay: so ngay cua tung nhom thoi tiet.
-            su_co: ten su co dang xet.
-            nhom: ma nhom thoi tiet dang xet.
-        Tra ve:
-            So cuoc goi chia cho so ngay cua nhom, bang 0.0 neu nhom khong co ngay nao.
-        """
-        if so_ngay[nhom] == 0:
-            return 0.0
-        dung_su_co = du_lieu[self._cot_ly_do] == su_co
-        dung_nhom = du_lieu["nhom_thoi_tiet"] == nhom
-        return float((dung_su_co & dung_nhom).sum()) / so_ngay[nhom]
 
     def luu(self, thu_muc: Path) -> Path:
         """Tao khung hinh, ve va luu thanh tep PNG.

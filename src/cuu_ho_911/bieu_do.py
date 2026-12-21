@@ -39,7 +39,7 @@ class BieuDoTrungBinhNgay(BieuDo):
             cao_nhat = 0.0
 
             for k, nhom in enumerate(cac_nhom):
-                chieu_cao = [self._trung_binh_ngay(du_lieu, so_ngay, su_co, nhom)
+                chieu_cao = [self._phan_tich._trung_binh_ngay(du_lieu, so_ngay, su_co, nhom)
                              for su_co in self._cac_su_co]
                 lech = (k - (len(cac_nhom) - 1) / 2) * rong
                 thanh = ax.bar(x + lech, chieu_cao, width=rong,
@@ -78,8 +78,8 @@ class BieuDoPhanTramTang(BieuDo):
             for k, nhom in enumerate(cac_nhom):
                 chieu_cao = []
                 for su_co in self._cac_su_co:
-                    moc = self._trung_binh_ngay(du_lieu, so_ngay, su_co, "on_hoa")
-                    cuc_doan = self._trung_binh_ngay(du_lieu, so_ngay, su_co, nhom)
+                    moc = self._phan_tich._trung_binh_ngay(du_lieu, so_ngay, su_co, "on_hoa")
+                    cuc_doan = self._phan_tich._trung_binh_ngay(du_lieu, so_ngay, su_co, nhom)
                     chieu_cao.append(self._phan_tich.phan_tram_tang(cuc_doan, moc))
                 lech = (k - (len(cac_nhom) - 1) / 2) * rong
                 thanh = ax.bar(x + lech, chieu_cao, width=rong,
