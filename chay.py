@@ -11,8 +11,10 @@ THU_MUC_SRC = THU_MUC_GOC / "src"
 if str(THU_MUC_SRC) not in sys.path:
     sys.path.insert(0, str(THU_MUC_SRC))
 
-CAC_GIAI_DOAN = ("nap", "lam-sach", "phan-tich", "bieu-do", "tat-ca")
+from src.cuu_ho_911.cau_hinh import doc_cau_hinh as doc_cau_hinh_yaml
+from src.cuu_ho_911.lop_co_so import PathNotFoundError, YAMLError
 
+CAC_GIAI_DOAN = ("nap", "lam-sach", "phan-tich", "bieu-do", "tat-ca")
 
 class PipelineExecutionError(Exception):
     """Loi khi chay pipeline, tuy vao noi dung loi ma tra ve ket qua khac nhau, co the co tep va cot lien quan."""
@@ -34,117 +36,12 @@ class PipelineExecutionError(Exception):
         super().__init__(f"{thong_bao}{hau_to}")
 
 
-def _chuyen_gia_tri_yaml(gia_tri: str) -> Any:
-    """Chuyen gia tri don gian trong YAML sang kieu Python tuong ung."""
-    v = gia_tri.strip()
-    if not v:
-        return ""
-    if (v.startswith('"') and v.endswith('"')) or (
-        v.startswith("'") and v.endswith("'")
-    ):
-        return v[1:-1]
-    if v.lower() == "true":
-        return True
-    if v.lower() == "false":
-        return False
-    if v.lower() in ("null", "none", "~"):
-        return None
-    try:
-        return int(v)
-    except ValueError:
-        pass
-    try:
-        return float(v)
-    except ValueError:
-        pass
-    return v
-
-
-def _doc_yaml_du_phong(noi_dung: str) -> dict[str, Any]:
-    """Bo phan tich YAML toi gian khi moi truong khong cai PyYAML."""
-    ket_qua: dict[str, Any] = {}
-    muc_hien_tai: dict[str, Any] | None = None
-    khoa_list: str | None = None
-    khoa_chuoi_nhieu_dong: str | None = None
-
-    for dong_goc in noi_dung.splitlines():
-        if not dong_goc.strip() or dong_goc.lstrip().startswith("#"):
-            continue
-
-        so_khoang_trang = len(dong_goc) - len(dong_goc.lstrip(" "))
-        dong = dong_goc.strip()
-
-        if so_khoang_trang == 0:
-            khoa_list = None
-            khoa_chuoi_nhieu_dong = None
-            if ":" in dong:
-                khoa, phan_con_lai = dong.split(":", 1)
-                khoa = khoa.strip()
-                phan_con_lai = phan_con_lai.strip()
-                if phan_con_lai == "":
-                    ket_qua[khoa] = {}
-                    muc_hien_tai = ket_qua[khoa]
-                else:
-                    ket_qua[khoa] = _chuyen_gia_tri_yaml(phan_con_lai)
-                    muc_hien_tai = None
-            continue
-
-        if muc_hien_tai is None:
-            continue
-
-        if khoa_chuoi_nhieu_dong is not None and so_khoang_trang >= 4:
-            if muc_hien_tai[khoa_chuoi_nhieu_dong]:
-                muc_hien_tai[khoa_chuoi_nhieu_dong] += " " + dong
-            else:
-                muc_hien_tai[khoa_chuoi_nhieu_dong] = dong
-            continue
-
-        if dong.startswith("- ") and khoa_list is not None:
-            muc_hien_tai[khoa_list].append(_chuyen_gia_tri_yaml(dong[2:]))
-            continue
-
-        khoa_list = None
-        khoa_chuoi_nhieu_dong = None
-
-        if ":" in dong:
-            khoa, phan_con_lai = dong.split(":", 1)
-            khoa = khoa.strip()
-            phan_con_lai = phan_con_lai.strip()
-            if phan_con_lai in (">", "|"):
-                muc_hien_tai[khoa] = ""
-                khoa_chuoi_nhieu_dong = khoa
-            elif phan_con_lai == "":
-                muc_hien_tai[khoa] = []
-                khoa_list = khoa
-            else:
-                muc_hien_tai[khoa] = _chuyen_gia_tri_yaml(phan_con_lai)
-
-    return ket_qua
-
-
 def doc_cau_hinh(duong_dan: Path) -> dict[str, Any]:
-    """Doc tep cau hinh YAML, uu tien PyYAML va tu dong du phong."""
-    # Kiem tra su ton tai cua tep cau hinh
-    if not duong_dan.exists():
-        raise PipelineExecutionError("Khong tim thay tep cau hinh", tep=duong_dan)
-
-    noi_dung = duong_dan.read_text(encoding="utf-8")
-
-    # Kiem tra xem co cai dat PyYAML khong, neu co thi dung no de doc YAML,
-    # neu khong thi manually parse noi dung trong file cau hinh
-
+    """Doc toan bo tep cau hinh YAML thong qua cuu_ho_911.cau_hinh"""
     try:
-        import yaml  # type: ignore[import-not-found]
-        du_lieu = yaml.safe_load(noi_dung)
-    except ModuleNotFoundError:
-        du_lieu = _doc_yaml_du_phong(noi_dung)
-    except Exception as exc:
-        raise PipelineExecutionError(f"Tep cau hinh YAML khong hop le: {exc}", tep=duong_dan) from exc
-
-    if not isinstance(du_lieu, dict):
-        raise PipelineExecutionError("Noi dung tep cau hinh phai la anh xa khoa-gia tri", tep=duong_dan)
-    return du_lieu
-
+        return doc_cau_hinh_yaml(muc = None, duong_dan=duong_dan)
+    except (PathNotFoundError, YAMLError) as exc:
+        raise PipelineExecutionError(str(exc), tep=duong_dan) from exc 
 
 def ghep_duong_dan(duong_dan_tuong_doi: str | Path) -> Path:
     """Giai quyet duong dan tuong doi tinh tu thu muc goc du an."""

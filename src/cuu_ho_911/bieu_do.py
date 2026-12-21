@@ -51,7 +51,7 @@ class BieuDoTrungBinhNgay(BieuDo):
             ax.legend(title="Thời tiết")
 
         ax.set_xticks(x)
-        ax.set_xticklabels(self._cac_su_co)
+        ax.set_xticklabels(self._nhan_su_co)
         ax.set_xlabel("Loại sự cố")
         ax.set_ylabel("Số cuộc gọi trung bình mỗi ngày")
         ax.set_title("Số cuộc gọi trung bình mỗi ngày theo thời tiết")

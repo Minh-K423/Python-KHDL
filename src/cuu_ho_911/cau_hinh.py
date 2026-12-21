@@ -4,14 +4,14 @@ import yaml
 
 from .lop_co_so import PathNotFoundError, YAMLError
 
-CAU_HINH = Path("cau_hinh.yaml")
+CAU_HINH = Path(__file__).resolve().parents[2] / "cau_hinh.yaml"
 
 
-def doc_cau_hinh(muc: str = "phan_tich", duong_dan: Path = CAU_HINH) -> dict[str, object]:
+def doc_cau_hinh(muc: str | None = "phan_tich", duong_dan: Path = CAU_HINH) -> dict[str, object]:
     """Doc mot muc trong file cau_hinh.yaml.
 
     Tham so:
-        muc: ten muc can doc, vi du "phan_tich" hoac "duong_dan".
+        muc: ten muc can doc, co the khong can truyen vo, vi du "phan_tich" hoac "duong_dan".
         duong_dan: duong dan toi file cau_hinh.yaml.
 
     Tra ve:
@@ -24,12 +24,21 @@ def doc_cau_hinh(muc: str = "phan_tich", duong_dan: Path = CAU_HINH) -> dict[str
     if not duong_dan.is_file():
         raise PathNotFoundError(f"Khong tim thay file cau hinh: {duong_dan}")
 
-    with duong_dan.open("r", encoding="utf-8") as tep:
-        du_lieu = yaml.safe_load(tep)
+    try:
+        with duong_dan.open("r", encoding="utf-8") as tep:
+            du_lieu = yaml.safe_load(tep)
+    except yaml.YAMLError as exc:
+        raise YAMLError(f"File cau hinh YAML khong hop le ({duong_dan}): {exc}") from exc
 
-    if not isinstance(du_lieu, dict) or muc not in du_lieu:
+    if not isinstance(du_lieu, dict):
+        raise YAMLError(f"Noi dung file {duong_dan} phai la dict")
+
+    if muc is None:
+        return du_lieu
+
+    if muc not in du_lieu:
         raise YAMLError(f"File {duong_dan} khong co muc {muc}")
-
+    
     noi_dung = du_lieu[muc]
     if not isinstance(noi_dung, dict):
         raise YAMLError(f"Muc {muc} trong {duong_dan} khong phai la dict")

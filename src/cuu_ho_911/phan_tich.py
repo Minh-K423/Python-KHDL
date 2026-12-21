@@ -130,10 +130,12 @@ class PhanTichCuuHo:
                                                                  df_chinh[cot_tuyet])
         df_chinh["_ret"]=df_chinh["_nhan_gio"]=="ret_tuyet"
         df_chinh["_nong"]=df_chinh["_nhan_gio"]=="nong_cuc_doan"
+        df_chinh["_co_du_lieu"]=df_chinh["_nhan_gio"]!="khong_ro"
         bang=df_chinh.groupby("_ngay", as_index=False).agg(co_ret=("_ret", "any"), 
-                                                           co_nong=("_nong", "any"))
-        bang["nhom_thoi_tiet"]= np.select([bang["co_ret"], bang["co_nong"]], 
-                                          ["ret_tuyet", "nong_cuc_doan"], 
+                                                           co_nong=("_nong", "any"),
+                                                           co_du_lieu=("_co_du_lieu", "any"))
+        bang["nhom_thoi_tiet"]= np.select([~bang["co_du_lieu"], bang["co_ret"], bang["co_nong"]], 
+                                          ["khong_ro", "ret_tuyet", "nong_cuc_doan"], 
                                           default="on_hoa")
         dem_ngay=bang["nhom_thoi_tiet"].value_counts().to_dict()
         so_ngay={nhom: int(dem_ngay.get(nhom,0)) 
