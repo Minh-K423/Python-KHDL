@@ -15,7 +15,7 @@ CAC_GIAI_DOAN = ("nap", "lam-sach", "phan-tich", "bieu-do", "tat-ca")
 
 
 class PipelineExecutionError(Exception):
-    """Ngoai le nghiep vu kem thong tin tep va cot bi loi."""
+    """Loi khi chay pipeline, tuy vao noi dung loi ma tra ve ket qua khac nhau, co the co tep va cot lien quan."""
 
     def __init__(
         self,

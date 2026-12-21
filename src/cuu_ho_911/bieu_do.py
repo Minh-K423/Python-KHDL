@@ -30,25 +30,31 @@ class BieuDoTrungBinhNgay(BieuDo):
         cac_nhom = [nhom for nhom in TEN_NHOM if so_ngay[nhom] > 0]
 
         x = np.arange(len(self._cac_su_co))  # mot vi tri cho moi su co
-        rong = 0.8 / len(cac_nhom)
-        cao_nhat = 0.0
 
-        for k, nhom in enumerate(cac_nhom):
-            chieu_cao = [self._trung_binh_ngay(du_lieu, so_ngay, su_co, nhom)
-                         for su_co in self._cac_su_co]
-            lech = (k - (len(cac_nhom) - 1) / 2) * rong
-            thanh = ax.bar(x + lech, chieu_cao, width=rong,
-                           label=TEN_NHOM[nhom], color=MAU_NHOM[nhom])
-            ax.bar_label(thanh, fmt="%.1f", padding=2, fontsize=9)
-            cao_nhat = max(cao_nhat, max(chieu_cao))
+        if not cac_nhom:
+            ax.text(0.5, 0.5, "Không có dữ liệu để hiển thị",
+                    ha="center", va="center", transform=ax.transAxes)
+        else:
+            rong = 0.8 / len(cac_nhom)
+            cao_nhat = 0.0
+
+            for k, nhom in enumerate(cac_nhom):
+                chieu_cao = [self._trung_binh_ngay(du_lieu, so_ngay, su_co, nhom)
+                             for su_co in self._cac_su_co]
+                lech = (k - (len(cac_nhom) - 1) / 2) * rong
+                thanh = ax.bar(x + lech, chieu_cao, width=rong,
+                               label=TEN_NHOM[nhom], color=MAU_NHOM[nhom])
+                ax.bar_label(thanh, fmt="%.1f", padding=2, fontsize=9)
+                cao_nhat = max(cao_nhat, max(chieu_cao, default=0.0))
+
+            ax.set_ylim(0, cao_nhat * 1.12 if cao_nhat > 0 else 1.0)  # chua cho cho so ghi tren dau cot
+            ax.legend(title="Thời tiết")
 
         ax.set_xticks(x)
         ax.set_xticklabels(self._cac_su_co)
-        ax.set_ylim(0, cao_nhat * 1.12)  # chua cho cho so ghi tren dau cot
         ax.set_xlabel("Loại sự cố")
         ax.set_ylabel("Số cuộc gọi trung bình mỗi ngày")
         ax.set_title("Số cuộc gọi trung bình mỗi ngày theo thời tiết")
-        ax.legend(title="Thời tiết")
 
 
 class BieuDoPhanTramTang(BieuDo):
@@ -103,6 +109,7 @@ class BieuDoTheoGio(BieuDo):
         du_lieu = du_lieu[du_lieu[self._cot_ly_do].isin(self._cac_su_co)]  # hai su co can xet
         cac_gio = list(range(24))
 
+        co_duong = False
         for nhom, ten_nhom in TEN_NHOM.items():
             if so_ngay[nhom] == 0:
                 continue
@@ -111,15 +118,24 @@ class BieuDoTheoGio(BieuDo):
             trung_binh = [(gio == g).sum() / so_ngay[nhom] for g in cac_gio]
             ax.plot(cac_gio, trung_binh, marker="o", markersize=4,
                     label=ten_nhom, color=MAU_NHOM[nhom])
-        gio_cao_diem = int(du_lieu[self._cot_thoi_gian].dt.hour.value_counts().idxmax())
-        ax.axvline(gio_cao_diem, color="#c62828", linestyle="--", linewidth=1,
-                   label=f"giờ cao điểm: {gio_cao_diem}h")
+            co_duong = True
+
+        dem_gio = du_lieu[self._cot_thoi_gian].dt.hour.value_counts()
+        if not dem_gio.empty:
+            gio_cao_diem = int(dem_gio.idxmax())
+            ax.axvline(gio_cao_diem, color="#c62828", linestyle="--", linewidth=1,
+                       label=f"giờ cao điểm: {gio_cao_diem}h")
+            co_duong = True
+        elif not co_duong:
+            ax.text(0.5, 0.5, "Không có dữ liệu để hiển thị",
+                    ha="center", va="center", transform=ax.transAxes)
 
         ax.set_xticks(cac_gio)
         ax.set_xlabel("Giờ trong ngày")
         ax.set_ylabel("Số cuộc gọi trung bình mỗi ngày")
         ax.set_title("Cuộc gọi tim mạch và tai nạn theo giờ")
-        ax.legend(title="Thời tiết")
+        if co_duong:
+            ax.legend(title="Thời tiết")
 
 def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
     """Ve ca ba bieu do.

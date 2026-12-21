@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
+import matplotlib.pyplot as plt
 
 if TYPE_CHECKING:  # chi dung cho chu thich kieu, tranh import vong
     from .phan_tich import PhanTichCuuHo

@@ -1,7 +1,6 @@
 from pathlib import Path
 import numpy as np
 import pandas as pd
-import yaml
 from .lop_co_so import (BoPhanLoai, 
                         ColumnsMissingError, 
                         EmptyColumnsError, 
@@ -10,35 +9,9 @@ from .lop_co_so import (BoPhanLoai,
                         YAMLError,
                         EmptyColumnsError)
 
+from cau_hinh import doc_cau_hinh
+
 CAU_HINH=Path("cau_hinh.yaml")
-
-def _doc_cau_hinh(duong_dan: Path= CAU_HINH) -> dict[str,object]:
-    """Doc phan tich tu file cau_hinh.yaml
-    Tham so:
-        duong_dan: duong dan dan toi file cau_hinh.yaml
-    Tra ve:
-        1 tu dien (dict) chua cac tham so va ten cac cot cho viec phan tich
-
-    Ngoai le:
-        PathNotFoundError: loi khong tim thay tep cau_hinh
-        YAMLError: loi khi file cau_hinh khong co muc phan_tich
-                    hoac sai dinh dang
-    """
-    if not duong_dan.is_file():
-        raise PathNotFoundError(f"Khong tim thay file cau hinh: {duong_dan}")
-    
-    with duong_dan.open("r", encoding="utf-8") as tep:
-        du_lieu=yaml.safe_load(tep)
-
-    if not isinstance(du_lieu, dict) or "phan_tich" not in du_lieu:
-        raise YAMLError(f"File {duong_dan} khong co muc phan_tich")
-    
-    phan_tich=du_lieu["phan_tich"]
-
-    if not isinstance(phan_tich, dict):
-        raise YAMLError("phan_tich trong cau_hinh.yaml khong phai la dict")
-    
-    return phan_tich
 
 class PhanTichCuuHo:
     """Tong hop, thong ke, mo ta, tra loi cau hoi phan tich"""
@@ -265,7 +238,7 @@ def tao_bo_phan_tich(df: pd.DataFrame) -> PhanTichCuuHo:
     Tra ve:
         PhanTichCuuHo chua cac tham so tuong ung
     """
-    cau_hinh=_doc_cau_hinh("phan_tich")
+    cau_hinh= doc_cau_hinh("phan_tich")
     bo_phan_loai=BoPhanLoai(nguong_ret=float(cau_hinh["nguong_ret"]),
                             nguong_tuyet=float(cau_hinh["nguong_tuyet"]),
                             nguong_nong=float(cau_hinh["nguong_nong"])
