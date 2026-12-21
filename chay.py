@@ -243,7 +243,7 @@ def chay_lam_sach(
         rel_hop_nhat,
         thong_ke,
     )
-    print("[xong] lam-sach")
+    print("[Finished] Hoan thanh qua trinh lam sach") #Neu chay thanh cong, tuc la se in ra duoc dong nay
     return {
         "911_sach": tep_911_sach,
         "thoi_tiet_sach": tep_thoi_tiet_sach,
