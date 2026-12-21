@@ -292,7 +292,7 @@ class PhanTichCuuHo:
             "ty_le_cuoc_goi_gio_cao_diem": ty_le_cao_diem
         }
 
-def tao_bo_phan_tich(df: pd.DataFrame) -> PhanTichCuuHo:
+def tao_bo_phan_tich(df: pd.DataFrame, cau_hinh: dict[str, object] | None = None) -> PhanTichCuuHo:
     """Khoi tao BoPhanLoai tu cau hinh mac dinh trong file cau_hinh
     Tham so:
         df: bang du lieu
@@ -300,7 +300,9 @@ def tao_bo_phan_tich(df: pd.DataFrame) -> PhanTichCuuHo:
     Tra ve:
         PhanTichCuuHo chua cac tham so tuong ung
     """
-    cau_hinh= doc_cau_hinh("phan_tich")
+    if cau_hinh is None:
+        cau_hinh= doc_cau_hinh("phan_tich")
+    
     bo_phan_loai=BoPhanLoai(nguong_ret=float(cau_hinh["nguong_ret"]),
                             nguong_tuyet=float(cau_hinh["nguong_tuyet"]),
                             nguong_nong=float(cau_hinh["nguong_nong"])

@@ -11,8 +11,8 @@ THU_MUC_SRC = THU_MUC_GOC / "src"
 if str(THU_MUC_SRC) not in sys.path:
     sys.path.insert(0, str(THU_MUC_SRC))
 
-from src.cuu_ho_911.cau_hinh import doc_cau_hinh as doc_cau_hinh_yaml
-from src.cuu_ho_911.lop_co_so import PathNotFoundError, YAMLError
+from cuu_ho_911.cau_hinh import doc_cau_hinh as doc_cau_hinh_yaml
+from cuu_ho_911.lop_co_so import AllKindError, PathNotFoundError, YAMLError
 
 CAC_GIAI_DOAN = ("nap", "lam-sach", "phan-tich", "bieu-do", "tat-ca")
 
@@ -151,11 +151,10 @@ def chay_lam_sach(
         cau_hinh: dict[str, Any], 
         logger: logging.Logger,
         du_lieu_nap: dict[str, Any] | None = None,
-    ) -> dict[str, Path]:
+    ) -> dict[str, Any]:
+    """Giai doan 2: Lam sach du lieu tung nguon vao data/interim/ va hop nhat vao data/processed/."""
 
-    """Giai doan 2: Lam sach du lieu va xuat ket qua vao data/processed/."""
-
-    from cuu_ho_911.lam_sach import Lam_sach_911, lam_sach, thong_ke_lam_sach
+    from cuu_ho_911.lam_sach import hop_nhat_du_lieu, lam_sach, thong_ke_lam_sach
     from cuu_ho_911.nap import nap_du_lieu
 
     duong_dan = cau_hinh.get("duong_dan", {})
@@ -163,7 +162,10 @@ def chay_lam_sach(
     rel_thoi_tiet = duong_dan.get(
         "file_thoi_tiet", "data/raw/open-meteo-40.18N75.36W70m.csv"
     )
-    rel_processed = duong_dan.get("folder_processed", "data/processed")
+    rel_interim = duong_dan.get("folder_interim", "data/interim")
+    rel_hop_nhat = duong_dan.get(
+        "file_hop_nhat", "data/processed/du_lieu_hop_nhat.csv"
+    )
 
 
     # Kiem tra xem du_lieu_nap da duoc truyen vao hay chua, 
@@ -191,26 +193,13 @@ def chay_lam_sach(
 
     logger.info("Bat dau giai doan lam-sach")
 
-    # Kiem tra truoc de bao ro cot bi thieu hoac rong (tranh loi lop_co_so)
-    thieu_cot = sorted(Lam_sach_911.COT - set(df_911.columns))
-    if thieu_cot:
-        raise PipelineExecutionError(
-            "Thieu cot bat buoc khi lam sach du lieu 911",
-            tep=rel_911,
-            cot=", ".join(thieu_cot),
-        )
-    
-    for cot in sorted(Lam_sach_911.COT):
-        if df_911[cot].isna().all():
-            raise PipelineExecutionError(
-                "Cot chua toan gia tri thieu khi lam sach du lieu 911",
-                tep=rel_911,
-                cot=cot,
-            )
-
     try:
         df_911_sach = lam_sach(df_911)
         thong_ke = thong_ke_lam_sach(df_911, df_911_sach)
+    except AllKindError as exc:
+        raise PipelineExecutionError(
+            f"Loi khi lam sach du lieu 911: {exc}", tep=rel_911
+        ) from exc
     except KeyError as exc:
         raise PipelineExecutionError(
             "Thieu cot khi lam sach du lieu 911", tep=rel_911, cot=str(exc)
@@ -218,29 +207,48 @@ def chay_lam_sach(
     except Exception as exc:
         raise PipelineExecutionError(f"Loi khi lam sach du lieu 911: {exc}", tep=rel_911) from exc
 
-    thu_muc_processed = ghep_duong_dan(rel_processed)
-    thu_muc_processed.mkdir(parents=True, exist_ok=True)
+    thu_muc_interim = ghep_duong_dan(rel_interim)
+    thu_muc_interim.mkdir(parents=True, exist_ok=True)
 
-    tep_911_sach = thu_muc_processed / "911_sach.csv"
-    tep_thoi_tiet_sach = thu_muc_processed / "thoi_tiet_sach.csv"
+    tep_911_sach = thu_muc_interim / "911_sach.csv"
+    tep_thoi_tiet_sach = thu_muc_interim / "thoi_tiet_sach.csv"
 
     df_911_sach.to_csv(tep_911_sach, index=False)
     df_thoi_tiet.to_csv(tep_thoi_tiet_sach, index=False)
 
+    try:
+        df_hop_nhat = hop_nhat_du_lieu(df_911_sach, df_thoi_tiet)
+    except AllKindError as exc:
+        raise PipelineExecutionError(
+            f"Loi khi hop nhat du lieu: {exc}", tep=rel_hop_nhat
+        ) from exc
+    except Exception as exc:
+        raise PipelineExecutionError(
+            f"Loi khi hop nhat du lieu: {exc}", tep=rel_hop_nhat
+        ) from exc
+
+    tep_hop_nhat = ghep_duong_dan(rel_hop_nhat)
+    tep_hop_nhat.parent.mkdir(parents=True, exist_ok=True)
+    df_hop_nhat.to_csv(tep_hop_nhat, index=False)
+
     logger.info(
-        "Da lam sach xong: 911_sach=%d dong -> %s/%s; thoi_tiet_sach=%d dong -> %s/%s; thong_ke=%s",
+        "Da lam sach va hop nhat xong: 911_sach=%d dong -> %s/%s; thoi_tiet_sach=%d dong -> %s/%s; du_lieu_hop_nhat=%d dong -> %s; thong_ke=%s",
         len(df_911_sach),
-        rel_processed,
+        rel_interim,
         tep_911_sach.name,
         len(df_thoi_tiet),
-        rel_processed,
+        rel_interim,
         tep_thoi_tiet_sach.name,
+        len(df_hop_nhat),
+        rel_hop_nhat,
         thong_ke,
     )
     print("[xong] lam-sach")
     return {
         "911_sach": tep_911_sach,
         "thoi_tiet_sach": tep_thoi_tiet_sach,
+        "du_lieu_hop_nhat": tep_hop_nhat,
+        "df_hop_nhat": df_hop_nhat,
     }
 
 

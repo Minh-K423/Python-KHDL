@@ -137,7 +137,9 @@ class BieuDoTheoGio(BieuDo):
         if co_duong:
             ax.legend(title="Thời tiết")
 
-def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
+def ve_bieu_do(df: pd.DataFrame, 
+               thu_muc_ra: str | Path, 
+               cau_hinh: dict[str, object]) -> list[Path]:
     """Ve ca ba bieu do.
     Tham so:
         df: bang du lieu da lam sach va hop nhat voi thoi tiet.
@@ -148,7 +150,7 @@ def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
         EmptyDataFrameError: khi bang rong khong co su co can ve.
         ColumnsMissingError: khi thieu cot bat buoc.
     """
-    phan_tich = tao_bo_phan_tich(df)
+    phan_tich = tao_bo_phan_tich(df, cau_hinh=cau_hinh)
     if not phan_tich.dk_tat_ca_su_co(df).any():
         raise EmptyDataFrameError("Khong co cuoc goi nao thuoc hai nhom su co muc tieu")
 
