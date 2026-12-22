@@ -64,7 +64,7 @@ def thiet_lap_nhat_ky(duong_dan_log: Path) -> logging.Logger:
     logger.handlers.clear()
     logger.propagate = False
 
-    handler = logging.FileHandler(duong_dan_log, mode="a", encoding="utf-8")
+    handler = logging.FileHandler(duong_dan_log, mode="w", encoding="utf-8")
     handler.setFormatter(
         logging.Formatter("%(asctime)s [%(levelname)s] %(message)s")
     )
@@ -143,7 +143,7 @@ def chay_nap(
         len(df_thoi_tiet),
         len(df_thoi_tiet.columns),
     )
-    print("[xong] nap")
+    print("[Finished] Hoan thanh qua trinh nap")
     return {
         "df_911": df_911,
         "df_thoi_tiet": df_thoi_tiet,
@@ -497,7 +497,7 @@ def chay_phan_tich(cau_hinh: dict[str, Any],
         ", ".join(cac_bang.keys()),
         ket_qua,
     )
-    print("[xong] phan-tich")
+    print("[Finished] Hoan thanh qua trinh phan tich")
     return {
         "ket_qua": ket_qua,
         "bang": ds_bang,
@@ -505,10 +505,10 @@ def chay_phan_tich(cau_hinh: dict[str, Any],
 
 
 def chay_bieu_do(
-    cau_hinh: dict[str, Any],
-    logger: logging.Logger,
-    df_hop_nhat: pd.DataFrame | None = None,
-) -> list[str]:
+        cau_hinh: dict[str, Any],
+        logger: logging.Logger,
+        df_hop_nhat: pd.DataFrame | None = None,
+    ) -> list[str]:
     """Giai doan 4: Ve bieu do tu du lieu hop nhat vao ket_qua/hinh/."""
     from cuu_ho_911.bieu_do import ve_bieu_do
 
@@ -536,7 +536,7 @@ def chay_bieu_do(
 
     ds_hinh = [_duong_dan_tuong_doi(tep) for tep in cac_tep]
     logger.info("Hoan tat giai doan bieu-do: %s", ", ".join(ds_hinh))
-    print("[xong] bieu-do")
+    print("[Finished] Hoan thanh qua trinh lam tao bieu do")
     return ds_hinh
 
 

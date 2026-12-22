@@ -1,5 +1,5 @@
 thong_tin_du_an:
-  nhom: "15" # TODO: dien ma nho
+  nhom: "15" 
   thanh_vien: ["25280026", "25280012", "25280017", "25280020"] 
   cau_hoi: "Trong giai đoạn 2016–2018 tại Montgomery County (Pennsylvania), vào những ngày xảy ra thời tiết cực đoan (nhiệt độ dưới 0 độ C kèm tuyết rơi hoặc nhiệt độ trên 32 độ C), số lượng cuộc gọi cấp cứu do Đau tim/Đột quỵ và Tai nạn giao thông tăng bao nhiêu phần trăm so với những ngày thời tiết ôn hòa, và khung giờ cao điểm nào trong ngày ghi nhận số ca cấp cứu tập trung nhiều nhất?"
   seed: 20262

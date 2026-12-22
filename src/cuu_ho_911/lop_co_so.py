@@ -7,6 +7,9 @@ import numpy as np
 import pandas as pd
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
+
+import matplotlib
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 if TYPE_CHECKING:  # chi dung cho chu thich kieu, tranh import vong
@@ -38,7 +41,7 @@ class LopNapDuLieu(ABC):
 
     def __repr__(self) -> str:
         """"""
-        return f"{self.__class__.__name__}"
+        return f"{self.__class__.__name__}()"
 
     
 

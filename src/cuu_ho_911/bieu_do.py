@@ -139,7 +139,7 @@ class BieuDoTheoGio(BieuDo):
 
 def ve_bieu_do(df: pd.DataFrame, 
                thu_muc_ra: str | Path, 
-               cau_hinh: dict[str, object]) -> list[Path]:
+               cau_hinh: dict[str, object] | None = None) -> list[Path]:
     """Ve ca ba bieu do.
     Tham so:
         df: bang du lieu da lam sach va hop nhat voi thoi tiet.
