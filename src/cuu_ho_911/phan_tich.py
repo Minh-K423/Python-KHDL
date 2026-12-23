@@ -4,10 +4,8 @@ import pandas as pd
 from .lop_co_so import (BoPhanLoai, 
                         ColumnsMissingError, 
                         EmptyColumnsError, 
-                        EmptyDataFrameError, 
-                        PathNotFoundError, 
-                        YAMLError,
-                        EmptyColumnsError)
+                        EmptyDataFrameError,  
+                        YAMLError)
 
 from .cau_hinh import doc_cau_hinh
 
@@ -47,10 +45,11 @@ class PhanTichCuuHo:
             
             chi_tiet_tai_nan = thong_tin_tai_nan.get("chi_tiet")
             if isinstance(chi_tiet_tai_nan, str):
-                chi_tiet_tai_nan = [chi_tiet_tai_nan] # Kiem tra xem gia tri chi_tiet co phai la mot string
+                chi_tiet_tai_nan = [chi_tiet_tai_nan] 
+                # Kiem tra xem gia tri chi_tiet co phai la mot string
 
             if not isinstance(chi_tiet_tai_nan, list) or not chi_tiet_tai_nan:
-                raise YAMLError(f"Khoa {loai_tai_nan}.chi_tiet phai la mot danh sach khog rong")
+                raise YAMLError(f"Khoa {loai_tai_nan}.chi_tiet phai la mot danh sach khong rong")
 
             if thong_tin_tai_nan.get("nhom"):
                 can_lay_nhom = True
@@ -109,7 +108,7 @@ class PhanTichCuuHo:
             binh_thuong: gia tri lam moc so sanh (on_hoa)
 
         Tra ve:
-            Phan tram chech lech giua cuc_doan va binh_thuong, lam tron 2 chu so thap phan
+            Phan tram chenh lech giua cuc_doan va binh_thuong, lam tron 2 chu so thap phan
         """
         if binh_thuong <=0:
             return 0.0
@@ -143,8 +142,14 @@ class PhanTichCuuHo:
         df_ket_qua=df_chinh.merge(bang[["_ngay", "nhom_thoi_tiet"]], on="_ngay", how="left")
         return df_ket_qua, so_ngay
 
-    def dk_su_co(self, df: pd.DataFrame, khoa_su_co: str):
-        """Loc cac dong khop chi_tiet_su_co (va nhom_su_co neu co cau hinh)"""
+    def dk_su_co(self, df: pd.DataFrame, khoa_su_co: str) -> pd.Series:
+        """Loc cac dong khop chi_tiet_su_co (va nhom_su_co neu co cau hinh)
+        Tham so:
+            df: bang du lieu can kiem tra
+            khoa_su_co: su co tai nan giao thong hoac tai nan y te
+        Tra ve:
+            pd.Series gom cac dong true/false
+        """
         thong_tin_tai_nan = self._cau_hinh[khoa_su_co]
         cot_ly_do =  self._lay_cau_hinh("ly_do")
 
@@ -162,7 +167,12 @@ class PhanTichCuuHo:
         return dieu_kien
 
     def dk_tat_ca_su_co(self, df: pd.DataFrame) -> pd.Series:
-        """Loc tat ca cuoc goi thoa cac dieu kien"""
+        """Loc tat ca cuoc goi thoa cac dieu kien
+        Tham so:
+            df: DataFrame can loc.
+        Tra ve:
+            pd.Series gom cac gia tri true/false
+        """
         return (
             self.dk_su_co(df, "tai_nan_y_te") | self.dk_su_co(df, "tai_nan_giao_thong")
         )
@@ -187,7 +197,8 @@ class PhanTichCuuHo:
         if tong_ngay==0:
             return 0.0
 
-        bo_loc = self.dk_su_co(df_gan_nhan, su_co) & (df_gan_nhan["nhom_thoi_tiet"] == nhom_thoi_tiet)
+        bo_loc = (self.dk_su_co(df_gan_nhan, su_co) & 
+                (df_gan_nhan["nhom_thoi_tiet"] == nhom_thoi_tiet))
         return float(int(bo_loc.sum())/tong_ngay)
 
     def tinh_gio_cao_diem(self, df: pd.DataFrame | None = None) -> tuple[int, int, float]:
