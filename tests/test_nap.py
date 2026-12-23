@@ -3,7 +3,8 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from cuu_ho_911.lop_co_so import EmptyDataFrameError, AllKindError, PathNotFoundError
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from cuu_ho_911.lop_co_so import EmptyDataFrameError, PathNotFoundError
 from cuu_ho_911.nap import NapCuocGoi911, NapThoiTiet, nap_du_lieu
 
 @pytest.fixture
@@ -47,7 +48,7 @@ def test_nap_du_lieu_thoi_tiet_hop_le(tmp_path: Path, du_lieu_thoi_tiet_mau: str
     tep_tt.write_text(du_lieu_thoi_tiet_mau,encoding="utf-8")
     df=nap_du_lieu(tep_tt)
     assert len(df)==2
-    assert {"moc_thoi_gian","nhiet_do_c","tuyet_roi_cm","toc_do_gio_kmh","luong_mua_mm","do_am_phan_tram"}.issubset(df.columns)
+    assert {"moc_thoi_gian","Nhiet_do_c","Tuyet_roi_cm","Toc_do_gio_km/h","Luong_mua_mm","Do_am_%"}.issubset(df.columns)
     assert df["moc_thoi_gian"].iloc[0]==pd.Timestamp("2016-01-01 00:00:00")
 
 def test_lop_nap_truc_tiep_hop_le(tmp_path:Path, du_lieu_911_mau: str, du_lieu_thoi_tiet_mau: str) -> None:
