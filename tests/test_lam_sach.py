@@ -1,5 +1,9 @@
+import sys
 import pandas as pd
 import pytest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from cuu_ho_911.lam_sach import Lam_sach_911, lam_sach
 from cuu_ho_911.lop_co_so import ColumnsMissingError, EmptyDataFrameError, EmptyColumnsError
 
@@ -61,9 +65,9 @@ def df_911_tho() -> pd.DataFrame:
         }
     )
 
-def test_lam_sach(bo_lam_sach: Lam_sach_911, df_911: pd.DataFrame)->None:
+def test_lam_sach(bo_lam_sach: Lam_sach_911, df_911_tho: pd.DataFrame)->None:
     """Kiem tra lam sach day du qua trinh: loc trung, toa do, moc gio, zip, text, tach title va xoa cot e"""
-    kq=bo_lam_sach.lam_sach_bang(df_911)
+    kq=bo_lam_sach.lam_sach_bang(df_911_tho)
     assert len(kq)==2
     assert list(kq.index)==[0,1]
     assert "e" not in kq.columns
@@ -142,10 +146,10 @@ def test_lam_sach_cot_NaN(bo_lam_sach: Lam_sach_911)->None:
     with pytest.raises(EmptyColumnsError):
         bo_lam_sach.lam_sach_bang(df)
 
-def test_ham_tien_ich(df_911: pd.DataFrame)->None:
+def test_ham_tien_ich(df_911_tho: pd.DataFrame)->None:
     """Kiem tra ham goi nhanh lam_sach"""
-    kq_lop = Lam_sach_911().lam_sach_bang(df_911)
-    kq_ham = lam_sach(df_911)
+    kq_lop = Lam_sach_911().lam_sach_bang(df_911_tho)
+    kq_ham = lam_sach(df_911_tho)
     pd.testing.assert_frame_equal(kq_lop,kq_ham)
 
 
