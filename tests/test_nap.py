@@ -64,7 +64,7 @@ def test_lop_nap_truc_tiep_hop_le(tmp_path:Path, du_lieu_911_mau: str, du_lieu_t
 
 #Kiem thu cac ca bien va ngoai le
 
-def test_nap_lieu_tep_911_khong_ton_tai(tmp_path: Path) -> None:
+def test_nap_du_lieu_tep_911_khong_ton_tai(tmp_path: Path) -> None:
     """Ca bien: tep 911 khong ton tai"""
     tep_911=tmp_path/"911_khong_ton_tai.csv"
     with pytest.raises(PathNotFoundError):

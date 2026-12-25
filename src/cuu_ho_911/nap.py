@@ -3,7 +3,7 @@ import pandas as pd
 from .lop_co_so import LopNapDuLieu,PathNotFoundError, EmptyDataFrameError
 
 class NapCuocGoi911(LopNapDuLieu):
-    """Bo nap du lieu cuoc goi khan cap 911 tu tep CSV hoac thu muc."""
+    """Bo nap du lieu cuoc goi khan cap 911 tu tep CSV."""
 
     def nap(self,duong_dan: str | Path) -> pd.DataFrame:
         """Nap du lieu cuoc goi 911 tu tep CSV"""
