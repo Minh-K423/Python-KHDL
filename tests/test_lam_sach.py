@@ -214,7 +214,7 @@ def test_hop_nhat_du_lieu_bang_rong()->None:
     df_tt=pd.DataFrame(
         {
             "moc_thoi_gian": ["2016-01-01 00:00:00"],
-            "Nhiet_do_c":[6.2]
+            "Nhiet_do_c":[6.2],
             "Tuyet_roi_cm":[0.0],
             "Toc_do_gio_km/h": [10.0],
             "Luong_mua_mm": [0.0],
