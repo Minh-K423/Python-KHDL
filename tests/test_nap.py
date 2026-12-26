@@ -48,10 +48,19 @@ def test_nap_du_lieu_thoi_tiet_hop_le(tmp_path: Path, du_lieu_thoi_tiet_mau: str
     tep_tt.write_text(du_lieu_thoi_tiet_mau,encoding="utf-8")
     df=nap_du_lieu(tep_tt)
     assert len(df)==2
-    assert {"moc_thoi_gian","Nhiet_do_c","Tuyet_roi_cm","Toc_do_gio_km/h","Luong_mua_mm","Do_am_%"}.issubset(df.columns)
+    assert {"moc_thoi_gian",
+            "Nhiet_do_c",
+            "Tuyet_roi_cm",
+            "Toc_do_gio_km/h",
+            "Luong_mua_mm",
+            "Do_am_%"
+            }.issubset(df.columns)
     assert df["moc_thoi_gian"].iloc[0]==pd.Timestamp("2016-01-01 00:00:00")
+    assert "time" not in df.columns
 
-def test_lop_nap_truc_tiep_hop_le(tmp_path:Path, du_lieu_911_mau: str, du_lieu_thoi_tiet_mau: str) -> None:
+def test_lop_nap_truc_tiep_hop_le(
+        tmp_path:Path, du_lieu_911_mau: str, du_lieu_thoi_tiet_mau: str
+        ) -> None:
     """Kiem tra goi truc tiep phuong thuc, nap tren tung lop con"""
     tep_911=tmp_path/"911_1.csv"
     tep_911.write_text(du_lieu_911_mau,encoding="utf-8")
@@ -90,7 +99,8 @@ def test_nap_du_lieu_thoi_tiet_rong(tmp_path: Path) -> None:
     tep_rong = tmp_path/"open-meteo-rong.csv"
     tep_rong.write_text(
         "latitude,longitude\n40.1,-75.3\n\n"
-        "time,temperature_2m (°C),snowfall (cm),wind_speed_10m (km/h),rain (mm),relative_humidity_2m (%)\n",
+        "time,temperature_2m (°C),snowfall (cm),"
+        "wind_speed_10m (km/h),rain (mm),relative_humidity_2m (%)\n",
         encoding="utf-8"
     )
     with pytest.raises(EmptyDataFrameError):

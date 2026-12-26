@@ -102,7 +102,7 @@ Python-KHDL/
 | `BieuDo` | `lop_co_so.py` | Lớp cha của các biểu đồ. Tạo khung hình và lưu tệp. |
 | `NapCuocGoi911` | `nap.py` | Bộ nạp dữ liệu cuộc gọi khẩn cấp 911 từ tệp CSV hoặc thư mục. |
 | `NapThoiTiet` | `nap.py` | Bộ nạp dữ liệu khí tượng Open-Meteo và quy đổi múi giờ địa phương. |
-| `Lam_sach_911` | `lam_sach.py` | Lọc dữ liệu lỗi và chuẩn hóa các cuộc gọi 911. |
+| `LamSach911` | `lam_sach.py` | Lọc dữ liệu lỗi và chuẩn hóa các cuộc gọi 911. |
 | `HopNhatDuLieu` | `lam_sach.py` | Lớp hợp nhất bảng cuộc gọi 911 đã làm sạch với bảng thời tiết theo giờ |
 | `PhanTichCuuHo` | `phan_tich.py` | Tổng hợp, thống kê, mô tả, trả lời câu hỏi phân tích |
 | `BieuDoTrungBinhNgay` | `bieu_do.py` | Biểu đồ cột: số cuộc gọi trung bình mỗi ngày theo sự cố và thời tiết. |

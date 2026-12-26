@@ -4,13 +4,19 @@ import pytest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from cuu_ho_911.lam_sach import Lam_sach_911, lam_sach, HopNhatDuLieu, hop_nhat_du_lieu, thong_ke_lam_sach
+from cuu_ho_911.lam_sach import (
+    LamSach911,
+    lam_sach,
+    HopNhatDuLieu,
+    hop_nhat_du_lieu,
+    thong_ke_lam_sach
+    )
 from cuu_ho_911.lop_co_so import ColumnsMissingError, EmptyDataFrameError, EmptyColumnsError
 
 @pytest.fixture
-def bo_lam_sach() -> Lam_sach_911:
+def bo_lam_sach() -> LamSach911:
     """Khoi tao doi tuong lam sach mac dinh"""
-    return Lam_sach_911()
+    return LamSach911()
 
 @pytest.fixture
 def df_911_tho() -> pd.DataFrame:
@@ -65,8 +71,10 @@ def df_911_tho() -> pd.DataFrame:
         }
     )
 
-def test_lam_sach(bo_lam_sach: Lam_sach_911, df_911_tho: pd.DataFrame)->None:
-    """Kiem tra lam sach day du qua trinh: loc trung, toa do, moc gio, zip, text, tach title va xoa cot e"""
+def test_lam_sach(bo_lam_sach: LamSach911, df_911_tho: pd.DataFrame)->None:
+    """Kiem tra lam sach day du qua trinh: loc trung, toa do, moc gio,
+    zip, text, tach title va xoa cot e
+    """
     kq=bo_lam_sach.lam_sach_bang(df_911_tho)
     assert len(kq)==2
     assert list(kq.index)==[0,1]
@@ -90,8 +98,8 @@ def test_lam_sach(bo_lam_sach: Lam_sach_911, df_911_tho: pd.DataFrame)->None:
         "DISABLED VEHICLE"
     ]
 
-def test_lam_sach_title(bo_lam_sach: Lam_sach_911)->None:
-    """Kiem tra truong hop cot title khong co dau ':' """
+def test_lam_sach_title(bo_lam_sach: LamSach911)->None:
+    """Ca bien: Kiem tra truong hop cot title khong co dau ':' """
     df=pd.DataFrame(
         {
             "lat": [40.15],
@@ -108,29 +116,10 @@ def test_lam_sach_title(bo_lam_sach: Lam_sach_911)->None:
     assert kq["nhom_su_co"].iloc[0]=="SU CO KHAC"
     assert kq["chi_tiet_su_co"].iloc[0]==""
 
-def test_lam_sach_bang_rong(bo_lam_sach: Lam_sach_911)->None:
-    """Kiem tra chuong trinh bao EmptyDataFrameError khi truyen vao DataFrame rong"""
-    df=pd.DataFrame(
-        columns=["lat", "lng", "desc", "zip", "title", "timeStamp", "twp", "addr"]
-    )
-
-    with pytest.raises(EmptyDataFrameError):
-        bo_lam_sach.lam_sach_bang(df)
-
-def test_lam_sach_thieu_cot(bo_lam_sach: Lam_sach_911)->None:
-    """Kiem tra chuong trinh bao ColumnsMissingError khi thieu cot bat buoc"""
-    df=pd.DataFrame(
-        {
-            "lat": [40.15],
-            "lng": [-75.35],
-            "title": ["EMS: FALL VICTIM"]
-        } 
-    )
-    with pytest.raises(ColumnsMissingError):
-        bo_lam_sach.lam_sach_bang(df)
-
-def test_lam_sach_cot_NaN(bo_lam_sach: Lam_sach_911)->None:
-    """Kiem tra chuong trinh bao EmptyColumnsError khi cot bat buoc chua toan gia tri thieu"""
+def test_lam_sach_cot_nan(bo_lam_sach: LamSach911)->None:
+    """Ca bien:
+    Kiem tra chuong trinh bao EmptyColumnsError khi cot bat buoc chua toan gia tri thieu
+    """
     df=pd.DataFrame(
         {
             "lat": [40.15],
@@ -148,9 +137,30 @@ def test_lam_sach_cot_NaN(bo_lam_sach: Lam_sach_911)->None:
 
 def test_lam_sach_ham_tien_ich(df_911_tho: pd.DataFrame)->None:
     """Kiem tra ham goi nhanh lam_sach"""
-    kq_lop = Lam_sach_911().lam_sach_bang(df_911_tho)
+    kq_lop = LamSach911().lam_sach_bang(df_911_tho)
     kq_ham = lam_sach(df_911_tho)
     pd.testing.assert_frame_equal(kq_lop,kq_ham)
+
+def test_lam_sach_bang_rong()->None:
+    """Ca bien: Kiem tra chuong trinh bao EmptyDataFrameError khi truyen vao DataFrame rong"""
+    df=pd.DataFrame(
+        columns=["lat", "lng", "desc", "zip", "title", "timeStamp", "twp", "addr"]
+    )
+
+    with pytest.raises(EmptyDataFrameError):
+        lam_sach(df)
+
+def test_lam_sach_thieu_cot()->None:
+    """Ca bien: Kiem tra chuong trinh bao ColumnsMissingError khi thieu cot bat buoc"""
+    df=pd.DataFrame(
+        {
+            "lat": [40.15],
+            "lng": [-75.35],
+            "title": ["EMS: FALL VICTIM"]
+        } 
+    )
+    with pytest.raises(ColumnsMissingError):
+        lam_sach(df)
 
 def test_lam_sach_khong_sua_bang_goc_va_lap_lai(df_911_tho: pd.DataFrame) ->None:
     """Kiem tra lam_sach khong lam thay doi df ban dau va goi 2 lan cho 2 ket qua bang nhau"""
@@ -177,6 +187,30 @@ def test_thong_ke_lam_sach_bat_bien(df_911_tho: pd.DataFrame) -> None:
         "ban_ghi_trung": 1,
         "kieu_sai": 2,
         "danh_muc_chuan_hoa": 3
+    }
+
+def test_thong_ke_lam_sach_du_lieu_da_sach() -> None:
+    """Ca bien: du lieu da sach san thi ca 4 thong ke deu bang 0"""
+    df_sach = pd.DataFrame(
+        {
+            "lat": [40.1234],
+            "lng": [-75.3456],
+            "desc": ["REINDEER AVE & E MAIN ST; NORRISTOWN"],
+            "zip": ["19401"],
+            "title": ["EMS: BACK PAINS/INJURY"],
+            "timeStamp": ["2016-01-01 00:00:00"],
+            "twp": ["NORRISTOWN"],
+            "addr": ["REINDEER AVE & E MAIN ST"]
+        }
+    )
+    df_sau = lam_sach(df_sach)
+    tk = thong_ke_lam_sach(df_sach, df_sau)
+
+    assert tk == {
+        "gia_tri_thieu": 0,
+        "ban_ghi_trung": 0,
+        "kieu_sai": 0,
+        "danh_muc_chuan_hoa": 0,
     }
 
 def test_hop_nhat_du_lieu_inner() -> None:
@@ -207,7 +241,7 @@ def test_hop_nhat_du_lieu_inner() -> None:
     assert kq["Nhiet_do_c"].iloc[0]==6.2
 
 def test_hop_nhat_du_lieu_bang_rong()->None:
-    """Kiem tra chuong trinh thong bao EmptyDataFrameError khi mot trong hai bang rong"""
+    """Ca bien: Kiem tra chuong trinh thong bao EmptyDataFrameError khi mot trong hai bang rong"""
     lop = HopNhatDuLieu()
     df_rong=pd.DataFrame()
     df_911=pd.DataFrame({"moc_thoi_gian": [pd.Timestamp("2016-01-01 00:00:00")]})
@@ -228,7 +262,7 @@ def test_hop_nhat_du_lieu_bang_rong()->None:
         lop.hop_nhat(df_911,df_rong)
 
 def test_hop_nhat_du_lieu_thieu_cot()->None:
-    """Kiem tra chuong trinh thong bao ColumnsMissingError khi bang thieu cot bat buoc"""
+    """Ca bien: Kiem tra chuong trinh thong bao ColumnsMissingError khi bang thieu cot bat buoc"""
     lop=HopNhatDuLieu()
     df_911_thieu=pd.DataFrame({"nhom_su_co": ["EMS"]})
     df_911_du=pd.DataFrame({"moc_thoi_gian": [pd.Timestamp("2016-01-01 00:00:00")]})
