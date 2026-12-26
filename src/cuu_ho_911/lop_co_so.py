@@ -3,73 +3,91 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+import matplotlib
 import numpy as np
 import pandas as pd
 from matplotlib.axes import Axes
-from matplotlib.figure import Figure
 
-import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 if TYPE_CHECKING:  # chi dung cho chu thich kieu, tranh import vong
     from .phan_tich import PhanTichCuuHo
 
+
 class AllKindError(Exception):
     """Bo loi cua do an"""
+
 
 class PathNotFoundError(AllKindError):
     """Thong bao khi khong tim thay duong dan"""
 
+
 class EmptyDataFrameError(AllKindError):
     """Thong bao khi DataFrame rong"""
+
 
 class ColumnsMissingError(AllKindError):
     """Thong bao khi thieu cot"""
 
+
 class EmptyColumnsError(AllKindError):
     """Thong bao khi cot hoac danh sach cot rong"""
+
 
 class YAMLError(AllKindError):
     """Thong bao loi file cau hinh"""
 
+
 class LopNapDuLieu(ABC):
     """Lop dinh nghia giao dien nap du lieu tu tep"""
+
     @abstractmethod
     def nap(self, duong_dan: str | Path) -> pd.DataFrame:
         """Nap du lieu tu nguon va tra ve dataframe"""
 
     def __repr__(self) -> str:
-        """"""
+        """Tra ve chuoi bieu dien cho doi tuong bo nap"""
         return f"{self.__class__.__name__}()"
 
-    
 
 class BoPhanLoai:
     """Gan nhan dieu kien thoi tiet theo gio"""
-    def __init__(self, nguong_ret: float, nguong_tuyet: float, nguong_nong: float) -> None:
-        """Khoi tao bo phan loai cac nguong thoit tiet:
-            nguong_ret: nguong nhiet do ret (do C)
-            nguong_tuyet: nguong luong tuyet roi toi thieu (cm)
-            nguong_nong: nguong nhiet do nong cuc doan"""
-        self._nguong_ret=float(nguong_ret)
-        self._nguong_tuyet=float(nguong_tuyet)
-        self._nguong_nong=float(nguong_nong)
+
+    def __init__(
+        self, nguong_ret: float, nguong_tuyet: float, nguong_nong: float
+    ) -> None:
+        """Khoi tao bo phan loai cac nguong thoi tiet:
+        nguong_ret: nguong nhiet do ret (do C)
+        nguong_tuyet: nguong luong tuyet roi toi thieu (cm)
+        nguong_nong: nguong nhiet do nong cuc doan"""
+        self._nguong_ret = float(nguong_ret)
+        self._nguong_tuyet = float(nguong_tuyet)
+        self._nguong_nong = float(nguong_nong)
 
     @property
     def nguong(self) -> dict[str, float]:
         """Tra ve dict cac nguong thoi tiet"""
-        return {"nguong_ret": self._nguong_ret,
-                "nguong_tuyet": self._nguong_tuyet,
-                "nguong_nong": self._nguong_nong}
+        return {
+            "nguong_ret": self._nguong_ret,
+            "nguong_tuyet": self._nguong_tuyet,
+            "nguong_nong": self._nguong_nong,
+        }
 
-    def phan_loai_theo_gio(self, nhiet_do: pd.Series, tuyet_roi: pd.Series) -> np.ndarray:
+    def phan_loai_theo_gio(
+        self, nhiet_do: pd.Series, tuyet_roi: pd.Series
+    ) -> np.ndarray:
         """Phan loai thoi tiet theo tung gio"""
         ret_tuyet = (nhiet_do < self._nguong_ret) & (tuyet_roi > self._nguong_tuyet)
         nong = nhiet_do > self._nguong_nong
-        thieu_nhiet_do = nhiet_do.isna() | tuyet_roi.isna() # Loc cac gia tri bi rong
-        return np.select([thieu_nhiet_do, ret_tuyet, nong], ["khong_ro", "ret_tuyet", "nong_cuc_doan"], default = "on_hoa")
-        
+        thieu_nhiet_do = nhiet_do.isna() | tuyet_roi.isna()  # Loc cac gia tri bi rong
+        return np.select(
+            [thieu_nhiet_do, ret_tuyet, nong],
+            ["khong_ro", "ret_tuyet", "nong_cuc_doan"],
+            default="on_hoa",
+        )
+
+
 class BieuDo(ABC):
     """Lop cha cua cac bieu do. Tao khung hinh va luu tep."""
 
@@ -88,7 +106,6 @@ class BieuDo(ABC):
         self._nhan_su_co = [
             cau_hinh[khoa].get("ten_hien_thi", khoa) for khoa in self._cac_su_co
         ]
-
 
     @abstractmethod
     def _ve(self, ax: Axes) -> None:

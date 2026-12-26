@@ -32,22 +32,37 @@ class BieuDoTrungBinhNgay(BieuDo):
         x = np.arange(len(self._cac_su_co))  # mot vi tri cho moi su co
 
         if not cac_nhom:
-            ax.text(0.5, 0.5, "Không có dữ liệu để hiển thị",
-                    ha="center", va="center", transform=ax.transAxes)
+            ax.text(
+                0.5,
+                0.5,
+                "Không có dữ liệu để hiển thị",
+                ha="center",
+                va="center",
+                transform=ax.transAxes,
+            )
         else:
             rong = 0.8 / len(cac_nhom)
             cao_nhat = 0.0
 
             for k, nhom in enumerate(cac_nhom):
-                chieu_cao = [self._phan_tich.trung_binh_ngay(du_lieu, so_ngay, su_co, nhom)
-                             for su_co in self._cac_su_co]
+                chieu_cao = [
+                    self._phan_tich.trung_binh_ngay(du_lieu, so_ngay, su_co, nhom)
+                    for su_co in self._cac_su_co
+                ]
                 lech = (k - (len(cac_nhom) - 1) / 2) * rong
-                thanh = ax.bar(x + lech, chieu_cao, width=rong,
-                               label=TEN_NHOM[nhom], color=MAU_NHOM[nhom])
+                thanh = ax.bar(
+                    x + lech,
+                    chieu_cao,
+                    width=rong,
+                    label=TEN_NHOM[nhom],
+                    color=MAU_NHOM[nhom],
+                )
                 ax.bar_label(thanh, fmt="%.1f", padding=2, fontsize=9)
                 cao_nhat = max(cao_nhat, max(chieu_cao, default=0.0))
 
-            ax.set_ylim(0, cao_nhat * 1.12 if cao_nhat > 0 else 1.0)  # chua cho cho so ghi tren dau cot
+            ax.set_ylim(
+                0, cao_nhat * 1.12 if cao_nhat > 0 else 1.0
+            )  # chua cho cho so ghi tren dau cot
             ax.legend(title="Thời tiết")
 
         ax.set_xticks(x)
@@ -65,25 +80,41 @@ class BieuDoPhanTramTang(BieuDo):
     def _ve(self, ax: Axes) -> None:
         """Ve cot phan tram thay doi cua ngay ret va ngay nong."""
         du_lieu, so_ngay = self._phan_tich.gan_nhan_ngay()
-        cac_nhom = [nhom for nhom in ("ret_tuyet", "nong_cuc_doan") if so_ngay[nhom] > 0]
+        cac_nhom = [
+            nhom for nhom in ("ret_tuyet", "nong_cuc_doan") if so_ngay[nhom] > 0
+        ]
         x = np.arange(len(self._cac_su_co))
         ax.axhline(0, color="black", linewidth=0.8)  # moc 0%: bang ngay on hoa
 
         if so_ngay["on_hoa"] == 0 or not cac_nhom:
-            ax.text(0.5, 0.5, "Không đủ dữ liệu để so sánh",
-                    ha="center", transform=ax.transAxes)
+            ax.text(
+                0.5,
+                0.5,
+                "Không đủ dữ liệu để so sánh",
+                ha="center",
+                transform=ax.transAxes,
+            )
         else:
             rong = 0.8 / len(cac_nhom)
             tat_ca = []
             for k, nhom in enumerate(cac_nhom):
                 chieu_cao = []
                 for su_co in self._cac_su_co:
-                    moc = self._phan_tich.trung_binh_ngay(du_lieu, so_ngay, su_co, "on_hoa")
-                    cuc_doan = self._phan_tich.trung_binh_ngay(du_lieu, so_ngay, su_co, nhom)
+                    moc = self._phan_tich.trung_binh_ngay(
+                        du_lieu, so_ngay, su_co, "on_hoa"
+                    )
+                    cuc_doan = self._phan_tich.trung_binh_ngay(
+                        du_lieu, so_ngay, su_co, nhom
+                    )
                     chieu_cao.append(self._phan_tich.phan_tram_tang(cuc_doan, moc))
                 lech = (k - (len(cac_nhom) - 1) / 2) * rong
-                thanh = ax.bar(x + lech, chieu_cao, width=rong,
-                               label=TEN_NHOM[nhom], color=MAU_NHOM[nhom])
+                thanh = ax.bar(
+                    x + lech,
+                    chieu_cao,
+                    width=rong,
+                    label=TEN_NHOM[nhom],
+                    color=MAU_NHOM[nhom],
+                )
                 ax.bar_label(thanh, fmt="%+.1f%%", padding=2, fontsize=9)
                 tat_ca += chieu_cao
             thap, cao = min(0, min(tat_ca)), max(0, max(tat_ca))
@@ -113,22 +144,40 @@ class BieuDoTheoGio(BieuDo):
         for nhom, ten_nhom in TEN_NHOM.items():
             if so_ngay[nhom] == 0:
                 continue
-            gio = du_lieu.loc[du_lieu["nhom_thoi_tiet"] == nhom,
-                              self._cot_thoi_gian].dt.hour
+            gio = du_lieu.loc[
+                du_lieu["nhom_thoi_tiet"] == nhom, self._cot_thoi_gian
+            ].dt.hour
             trung_binh = [(gio == g).sum() / so_ngay[nhom] for g in cac_gio]
-            ax.plot(cac_gio, trung_binh, marker="o", markersize=4,
-                    label=ten_nhom, color=MAU_NHOM[nhom])
+            ax.plot(
+                cac_gio,
+                trung_binh,
+                marker="o",
+                markersize=4,
+                label=ten_nhom,
+                color=MAU_NHOM[nhom],
+            )
             co_duong = True
 
         try:
             gio_cao_diem, _, _ = self._phan_tich.tinh_gio_cao_diem(du_lieu)
-            ax.axvline(gio_cao_diem, color="#c62828", linestyle="--", linewidth=1,
-                       label=f"giờ cao điểm: {gio_cao_diem}h")
+            ax.axvline(
+                gio_cao_diem,
+                color="#c62828",
+                linestyle="--",
+                linewidth=1,
+                label=f"giờ cao điểm: {gio_cao_diem}h",
+            )
             co_duong = True
         except EmptyDataFrameError:
             if not co_duong:
-                ax.text(0.5, 0.5, "Không có dữ liệu để hiển thị",
-                        ha="center", va="center", transform=ax.transAxes)
+                ax.text(
+                    0.5,
+                    0.5,
+                    "Không có dữ liệu để hiển thị",
+                    ha="center",
+                    va="center",
+                    transform=ax.transAxes,
+                )
 
         ax.set_xticks(cac_gio)
         ax.set_xlabel("Giờ trong ngày")
@@ -137,9 +186,10 @@ class BieuDoTheoGio(BieuDo):
         if co_duong:
             ax.legend(title="Thời tiết")
 
-def ve_bieu_do(df: pd.DataFrame, 
-               thu_muc_ra: str | Path, 
-               cau_hinh: dict[str, object] | None = None) -> list[Path]:
+
+def ve_bieu_do(
+    df: pd.DataFrame, thu_muc_ra: str | Path, cau_hinh: dict[str, object] | None = None
+) -> list[Path]:
     """Ve ca ba bieu do.
     Tham so:
         df: bang du lieu da lam sach va hop nhat voi thoi tiet.

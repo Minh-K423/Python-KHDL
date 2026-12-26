@@ -21,6 +21,7 @@ from cuu_ho_911.lop_co_so import AllKindError, PathNotFoundError, YAMLError
 
 CAC_GIAI_DOAN = ("nap", "lam-sach", "phan-tich", "bieu-do", "tat-ca")
 
+
 class PipelineExecutionError(Exception):
     """Loi khi chay pipeline, tuy vao noi dung loi ma tra ve ket qua khac nhau, co the co tep va cot lien quan."""
 
@@ -44,9 +45,10 @@ class PipelineExecutionError(Exception):
 def doc_cau_hinh(duong_dan: Path) -> dict[str, Any]:
     """Doc toan bo tep cau hinh YAML thong qua cuu_ho_911.cau_hinh"""
     try:
-        return doc_cau_hinh_yaml(muc = None, duong_dan=duong_dan)
+        return doc_cau_hinh_yaml(muc=None, duong_dan=duong_dan)
     except (PathNotFoundError, YAMLError) as exc:
-        raise PipelineExecutionError(str(exc), tep=duong_dan) from exc 
+        raise PipelineExecutionError(str(exc), tep=duong_dan) from exc
+
 
 def ghep_duong_dan(duong_dan_tuong_doi: str | Path) -> Path:
     """Giai quyet duong dan tuong doi tinh tu thu muc goc du an."""
@@ -65,9 +67,7 @@ def thiet_lap_nhat_ky(duong_dan_log: Path) -> logging.Logger:
     logger.propagate = False
 
     handler = logging.FileHandler(duong_dan_log, mode="w", encoding="utf-8")
-    handler.setFormatter(
-        logging.Formatter("%(asctime)s [%(levelname)s] %(message)s")
-    )
+    handler.setFormatter(logging.Formatter("%(asctime)s [%(levelname)s] %(message)s"))
     logger.addHandler(handler)
     return logger
 
@@ -112,16 +112,22 @@ def chay_nap(
     if not tep_911.exists():
         raise PipelineExecutionError("Khong tim thay tep du lieu 911", tep=rel_911)
     if not tep_thoi_tiet.exists():
-        raise PipelineExecutionError("Khong tim thay tep du lieu thoi tiet", tep=rel_thoi_tiet)
+        raise PipelineExecutionError(
+            "Khong tim thay tep du lieu thoi tiet", tep=rel_thoi_tiet
+        )
 
     logger.info("Bat dau giai doan nap: 911=%s, thoi_tiet=%s", rel_911, rel_thoi_tiet)
 
     try:
         df_911 = nap_du_lieu(tep_911)
     except KeyError as exc:
-        raise PipelineExecutionError("Thieu cot bat buoc khi nap du lieu 911", tep=rel_911, cot=str(exc)) from exc
+        raise PipelineExecutionError(
+            "Thieu cot bat buoc khi nap du lieu 911", tep=rel_911, cot=str(exc)
+        ) from exc
     except Exception as exc:
-        raise PipelineExecutionError(f"Loi khi nap du lieu 911: {exc}", tep=rel_911) from exc
+        raise PipelineExecutionError(
+            f"Loi khi nap du lieu 911: {exc}", tep=rel_911
+        ) from exc
 
     try:
         df_thoi_tiet = nap_du_lieu(tep_thoi_tiet)
@@ -153,10 +159,10 @@ def chay_nap(
 
 
 def chay_lam_sach(
-        cau_hinh: dict[str, Any], 
-        logger: logging.Logger,
-        du_lieu_nap: dict[str, Any] | None = None,
-    ) -> dict[str, Any]:
+    cau_hinh: dict[str, Any],
+    logger: logging.Logger,
+    du_lieu_nap: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Giai doan 2: Lam sach du lieu tung nguon vao data/interim/ va hop nhat vao data/processed/."""
 
     from cuu_ho_911.lam_sach import hop_nhat_du_lieu, lam_sach, thong_ke_lam_sach
@@ -168,12 +174,9 @@ def chay_lam_sach(
         "file_thoi_tiet", "data/raw/open-meteo-40.18N75.36W70m.csv"
     )
     rel_interim = duong_dan.get("folder_interim", "data/interim")
-    rel_hop_nhat = duong_dan.get(
-        "file_hop_nhat", "data/processed/du_lieu_hop_nhat.csv"
-    )
+    rel_hop_nhat = duong_dan.get("file_hop_nhat", "data/processed/du_lieu_hop_nhat.csv")
 
-
-    # Kiem tra xem du_lieu_nap da duoc truyen vao hay chua, 
+    # Kiem tra xem du_lieu_nap da duoc truyen vao hay chua,
     # neu chua thi goi ham nap_du_lieu de nap du lieu tu tep CSV thay vi dua vao du_lieu_nap
     if du_lieu_nap is None:
         tep_911 = ghep_duong_dan(rel_911)
@@ -181,11 +184,15 @@ def chay_lam_sach(
         if not tep_911.exists():
             raise PipelineExecutionError("Khong tim thay tep du lieu 911", tep=rel_911)
         if not tep_thoi_tiet.exists():
-            raise PipelineExecutionError("Khong tim thay tep du lieu thoi tiet", tep=rel_thoi_tiet)
+            raise PipelineExecutionError(
+                "Khong tim thay tep du lieu thoi tiet", tep=rel_thoi_tiet
+            )
         try:
             df_911 = nap_du_lieu(tep_911)
         except Exception as exc:
-            raise PipelineExecutionError(f"Loi khi nap du lieu 911: {exc}", tep=rel_911) from exc
+            raise PipelineExecutionError(
+                f"Loi khi nap du lieu 911: {exc}", tep=rel_911
+            ) from exc
         try:
             df_thoi_tiet = nap_du_lieu(tep_thoi_tiet)
         except Exception as exc:
@@ -193,8 +200,10 @@ def chay_lam_sach(
                 f"Loi khi nap du lieu thoi tiet: {exc}", tep=rel_thoi_tiet
             ) from exc
     else:
-        df_911 = du_lieu_nap["df_911"] # du_lieu_nap la mot dict tra ve tu chay_nap, chua df_911 va df_thoi_tiet, lay key "df_911" de lay DataFrame cuoc goi 911
-        df_thoi_tiet = du_lieu_nap["df_thoi_tiet"] 
+        df_911 = du_lieu_nap[
+            "df_911"
+        ]  # du_lieu_nap la mot dict tra ve tu chay_nap, chua df_911 va df_thoi_tiet, lay key "df_911" de lay DataFrame cuoc goi 911
+        df_thoi_tiet = du_lieu_nap["df_thoi_tiet"]
 
     logger.info("Bat dau giai doan lam-sach")
 
@@ -210,7 +219,9 @@ def chay_lam_sach(
             "Thieu cot khi lam sach du lieu 911", tep=rel_911, cot=str(exc)
         ) from exc
     except Exception as exc:
-        raise PipelineExecutionError(f"Loi khi lam sach du lieu 911: {exc}", tep=rel_911) from exc
+        raise PipelineExecutionError(
+            f"Loi khi lam sach du lieu 911: {exc}", tep=rel_911
+        ) from exc
 
     thu_muc_interim = ghep_duong_dan(rel_interim)
     thu_muc_interim.mkdir(parents=True, exist_ok=True)
@@ -248,7 +259,9 @@ def chay_lam_sach(
         rel_hop_nhat,
         thong_ke,
     )
-    print("[Finished] Hoan thanh qua trinh lam sach") #Neu chay thanh cong, tuc la se in ra duoc dong nay
+    print(
+        "[Finished] Hoan thanh qua trinh lam sach"
+    )  # Neu chay thanh cong, tuc la se in ra duoc dong nay
     return {
         "911_sach": tep_911_sach,
         "thoi_tiet_sach": tep_thoi_tiet_sach,
@@ -264,8 +277,11 @@ def _duong_dan_tuong_doi(duong_dan: Path) -> str:
     """Chuyen duong dan sang chuan POXIS so voi thu muc goc cua du an"""
     try:
         return duong_dan.resolve().relative_to(THU_MUC_GOC).as_posix()
-    except ValueError: #Neu file nam o thu muc khac hoac noi khac khong trong thu muc du an
+    except (
+        ValueError
+    ):  # Neu file nam o thu muc khac hoac noi khac khong trong thu muc du an
         return duong_dan.as_posix()
+
 
 def ghi_tom_tat(
     cau_hinh: dict[str, Any],
@@ -301,7 +317,7 @@ def ghi_tom_tat(
                     "file_thoi_tiet", "data/raw/open-meteo-40.18N75.36W70m.csv"
                 ),
             },
-        ] #Khong co thi ghi thang vo luon
+        ]  # Khong co thi ghi thang vo luon
 
     rel_tom_tat = duong_dan.get("tom_tat", "ket_qua/tom_tat.json")
     tep_tom_tat = ghep_duong_dan(rel_tom_tat)
@@ -337,21 +353,9 @@ def ghi_tom_tat(
             if thong_ke_lam_sach is not None
             else du_lieu_cu.get("thong_ke_lam_sach", {})
         ),
-        "ket_qua": (
-            ket_qua
-            if ket_qua is not None
-            else du_lieu_cu.get("ket_qua", {})
-        ),
-        "hinh": (
-            hinh
-            if hinh is not None
-            else du_lieu_cu.get("hinh", [])
-        ),
-        "bang": (
-            bang
-            if bang is not None
-            else du_lieu_cu.get("bang", [])
-        ),
+        "ket_qua": (ket_qua if ket_qua is not None else du_lieu_cu.get("ket_qua", {})),
+        "hinh": (hinh if hinh is not None else du_lieu_cu.get("hinh", [])),
+        "bang": (bang if bang is not None else du_lieu_cu.get("bang", [])),
         "seed": int(thong_tin.get("seed", 0)),
         "phien_ban_python": platform.python_version(),
         "thoi_gian_chay_giay": round(float(thoi_gian_chay_giay), 2),
@@ -367,27 +371,30 @@ def ghi_tom_tat(
 def _doc_du_lieu_hop_nhat(cau_hinh: dict[str, Any]) -> pd.DataFrame:
     """Doc du lieu hop nhat tu data/processed/ khi chay giai doan doc lap"""
     duong_dan = cau_hinh.get("duong_dan", {})
-    rel_hop_nhat = duong_dan.get("file_hop_nhat",
-                                  "data/processed/du_lieu_hop_nhat.csv")
+    rel_hop_nhat = duong_dan.get("file_hop_nhat", "data/processed/du_lieu_hop_nhat.csv")
     file_hop_nhat = ghep_duong_dan(rel_hop_nhat)
 
     if not file_hop_nhat.exists():
-        raise PipelineExecutionError("Chua co du lieu sau hop nhat; Hay chay giai doan lam sach truoc", tep = rel_hop_nhat)
+        raise PipelineExecutionError(
+            "Chua co du lieu sau hop nhat; Hay chay giai doan lam sach truoc",
+            tep=rel_hop_nhat,
+        )
 
-    cot_thoi_gian = str(
-        cau_hinh.get("phan_tich", {}).get("thoi_diem", "moc_thoi_gian")
-    )
+    cot_thoi_gian = str(cau_hinh.get("phan_tich", {}).get("thoi_diem", "moc_thoi_gian"))
 
     try:
-        return pd.read_csv(file_hop_nhat, parse_dates = [cot_thoi_gian])
+        return pd.read_csv(file_hop_nhat, parse_dates=[cot_thoi_gian])
     except Exception as exc:
-        raise PipelineExecutionError(f"Loi khi doc du lieu: {exc}", tep = rel_hop_nhat) from exc
+        raise PipelineExecutionError(
+            f"Loi khi doc du lieu: {exc}", tep=rel_hop_nhat
+        ) from exc
 
-    
-def chay_phan_tich(cau_hinh: dict[str, Any], 
-                   logger: logging.Logger,
-                   df_hop_nhat: pd.DataFrame | None = None
-                ) -> dict[str, Any]:
+
+def chay_phan_tich(
+    cau_hinh: dict[str, Any],
+    logger: logging.Logger,
+    df_hop_nhat: pd.DataFrame | None = None,
+) -> dict[str, Any]:
     """Giai doan 3: Phan tich du lieu da hop nhat va xuat tom_tat.json + ket_qua/bang/*.csv."""
 
     from cuu_ho_911.phan_tich import tao_bo_phan_tich
@@ -395,7 +402,9 @@ def chay_phan_tich(cau_hinh: dict[str, Any],
     duong_dan = cau_hinh.get("duong_dan", {})
     cau_hinh_pt = cau_hinh.get("phan_tich")
     if not isinstance(cau_hinh_pt, dict):
-        raise PipelineExecutionError("Thieu hoac sai muc 'phan_tich' trong file cau hinh")
+        raise PipelineExecutionError(
+            "Thieu hoac sai muc 'phan_tich' trong file cau hinh"
+        )
 
     if df_hop_nhat is None:
         df_hop_nhat = _doc_du_lieu_hop_nhat(cau_hinh)
@@ -505,10 +514,10 @@ def chay_phan_tich(cau_hinh: dict[str, Any],
 
 
 def chay_bieu_do(
-        cau_hinh: dict[str, Any],
-        logger: logging.Logger,
-        df_hop_nhat: pd.DataFrame | None = None,
-    ) -> list[str]:
+    cau_hinh: dict[str, Any],
+    logger: logging.Logger,
+    df_hop_nhat: pd.DataFrame | None = None,
+) -> list[str]:
     """Giai doan 4: Ve bieu do tu du lieu hop nhat vao ket_qua/hinh/."""
     from cuu_ho_911.bieu_do import ve_bieu_do
 
@@ -592,13 +601,9 @@ def main(argv: list[str] | None = None) -> int:
             )
         elif args.giai_doan == "tat-ca":
             du_lieu_nap = chay_nap(cau_hinh, logger)
-            kq_lam_sach = chay_lam_sach(
-                cau_hinh, logger, du_lieu_nap=du_lieu_nap
-            )
+            kq_lam_sach = chay_lam_sach(cau_hinh, logger, du_lieu_nap=du_lieu_nap)
             df_hop_nhat = kq_lam_sach["df_hop_nhat"]
-            kq_phan_tich = chay_phan_tich(
-                cau_hinh, logger, df_hop_nhat=df_hop_nhat
-            )
+            kq_phan_tich = chay_phan_tich(cau_hinh, logger, df_hop_nhat=df_hop_nhat)
             ds_hinh = chay_bieu_do(cau_hinh, logger, df_hop_nhat=df_hop_nhat)
             tep_tom_tat = ghi_tom_tat(
                 cau_hinh,
