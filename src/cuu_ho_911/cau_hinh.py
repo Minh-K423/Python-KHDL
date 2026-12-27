@@ -11,15 +11,15 @@ def doc_cau_hinh(muc: str | None = "phan_tich", duong_dan: Path = CAU_HINH) -> d
     """Doc mot muc trong file cau_hinh.yaml.
 
     Tham so:
-        muc: ten muc can doc, co the khong can truyen vo, vi du "phan_tich" hoac "duong_dan".
+        muc: ten muc can doc (vi du "phan_tich" hoac "duong_dan"), truyen None de doc toan bo tep.
         duong_dan: duong dan toi file cau_hinh.yaml.
 
     Tra ve:
-        Tu dien chua cac tham so cua muc do.
+        Tu dien chua cac tham so cua muc can doc hoac toan bo cau hinh.
 
     Ngoai le:
-        PathNotFoundError: loi khong tim thay tep cau_hinh.
-        YAMLError: loi khi file khong co muc can doc hoac sai dinh dang.
+        PathNotFoundError: khi khong tim thay tep `duong_dan`.
+        YAMLError: khi tep YAML sai dinh dang, khong co muc can doc hoac gia tri khong phai dict.
     """
     if not duong_dan.is_file():
         raise PathNotFoundError(f"Khong tim thay file cau hinh: {duong_dan}")

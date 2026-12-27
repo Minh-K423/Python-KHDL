@@ -16,58 +16,80 @@ if TYPE_CHECKING:  # chi dung cho chu thich kieu, tranh import vong
 
 
 class AllKindError(Exception):
-    """Bo loi cua do an"""
+    """Bo loi cua do an."""
 
 
 class PathNotFoundError(AllKindError):
-    """Thong bao khi khong tim thay duong dan"""
+    """Thong bao khi khong tim thay duong dan."""
 
 
 class EmptyDataFrameError(AllKindError):
-    """Thong bao khi DataFrame rong"""
+    """Thong bao khi DataFrame rong."""
 
 
 class ColumnsMissingError(AllKindError):
-    """Thong bao khi thieu cot"""
+    """Thong bao khi thieu cot."""
 
 
 class EmptyColumnsError(AllKindError):
-    """Thong bao khi cot hoac danh sach cot rong"""
+    """Thong bao khi cot hoac danh sach cot rong."""
 
 
 class YAMLError(AllKindError):
-    """Thong bao loi file cau hinh"""
+    """Thong bao loi file cau hinh."""
 
 
 class LopNapDuLieu(ABC):
-    """Lop dinh nghia giao dien nap du lieu tu tep"""
+    """Lop dinh nghia giao dien nap du lieu tu tep."""
 
     @abstractmethod
     def nap(self, duong_dan: str | Path) -> pd.DataFrame:
-        """Nap du lieu tu nguon va tra ve dataframe"""
+        """Nap du lieu tu nguon va tra ve DataFrame.
+
+        Tham so:
+            duong_dan: duong dan den tep du lieu nguon.
+
+        Tra ve:
+            Bang du lieu doc duoc tu tep nguon.
+
+        Ngoai le:
+            PathNotFoundError: khi tep `duong_dan` khong ton tai.
+            EmptyDataFrameError: khi tep du lieu rong.
+        """
 
     def __repr__(self) -> str:
-        """Tra ve chuoi bieu dien cho doi tuong bo nap"""
+        """Tra ve chuoi bieu dien cho doi tuong bo nap.
+
+        Tra ve:
+            Chuoi ten lop cua doi tuong bo nap.
+        """
         return f"{self.__class__.__name__}()"
 
 
 class BoPhanLoai:
-    """Gan nhan dieu kien thoi tiet theo gio"""
+    """Gan nhan dieu kien thoi tiet theo gio."""
 
     def __init__(
         self, nguong_ret: float, nguong_tuyet: float, nguong_nong: float
     ) -> None:
-        """Khoi tao bo phan loai cac nguong thoi tiet:
-        nguong_ret: nguong nhiet do ret (do C)
-        nguong_tuyet: nguong luong tuyet roi toi thieu (cm)
-        nguong_nong: nguong nhiet do nong cuc doan"""
+        """Khoi tao bo phan loai voi cac nguong thoi tiet.
+
+        Tham so:
+            nguong_ret: nguong nhiet do ret (do C).
+            nguong_tuyet: nguong luong tuyet roi toi thieu (cm).
+            nguong_nong: nguong nhiet do nong cuc doan (do C).
+        """
         self._nguong_ret = float(nguong_ret)
         self._nguong_tuyet = float(nguong_tuyet)
         self._nguong_nong = float(nguong_nong)
 
     @property
     def nguong(self) -> dict[str, float]:
-        """Tra ve dict cac nguong thoi tiet"""
+        """Tra ve tu dien cac nguong thoi tiet dang cau hinh.
+
+        Tra ve:
+            Tu dien chua `nguong_ret`, `nguong_tuyet` va `nguong_nong`.
+        """
         return {
             "nguong_ret": self._nguong_ret,
             "nguong_tuyet": self._nguong_tuyet,
@@ -77,7 +99,15 @@ class BoPhanLoai:
     def phan_loai_theo_gio(
         self, nhiet_do: pd.Series, tuyet_roi: pd.Series
     ) -> np.ndarray:
-        """Phan loai thoi tiet theo tung gio"""
+        """Phan loai dieu kien thoi tiet theo tung gio.
+
+        Tham so:
+            nhiet_do: chuoi gia tri nhiet do theo gio (do C).
+            tuyet_roi: chuoi gia tri luong tuyet roi theo gio (cm).
+
+        Tra ve:
+            Mang nhan thoi tiet (`ret_tuyet`, `nong_cuc_doan`, `on_hoa` hoac `khong_ro`).
+        """
         ret_tuyet = (nhiet_do < self._nguong_ret) & (tuyet_roi > self._nguong_tuyet)
         nong = nhiet_do > self._nguong_nong
         thieu_nhiet_do = nhiet_do.isna() | tuyet_roi.isna()  # Loc cac gia tri bi rong
@@ -95,6 +125,7 @@ class BieuDo(ABC):
 
     def __init__(self, phan_tich: "PhanTichCuuHo") -> None:
         """Luu bo phan tich va doc ten cot tu cau hinh.
+
         Tham so:
             phan_tich: bo phan tich chua du lieu va cau hinh.
         """
@@ -110,14 +141,17 @@ class BieuDo(ABC):
     @abstractmethod
     def _ve(self, ax: Axes) -> None:
         """Ve noi dung bieu do.
+
         Tham so:
             ax: vung ve cua matplotlib.
         """
 
     def luu(self, thu_muc: Path) -> Path:
         """Tao khung hinh, ve va luu thanh tep PNG.
+
         Tham so:
             thu_muc: thu muc chua tep.
+
         Tra ve:
             Duong dan cua tep vua luu.
         """

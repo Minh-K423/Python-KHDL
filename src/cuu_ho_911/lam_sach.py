@@ -4,13 +4,18 @@ from .lop_co_so import ColumnsMissingError, EmptyColumnsError, EmptyDataFrameErr
 
 
 class LamSach911:
-    """loc du lieu loi va chuan hoa cac cuoc goi 911."""
+    """Loc du lieu loi va chuan hoa cac cuoc goi 911."""
 
     COT = {"lat", "lng", "desc", "zip", "title", "timeStamp", "twp", "addr"}
 
     def __init__(
         self, coor_limits: tuple[float, float, float, float] = (39.5, 41, -76.5, -74.5)
     ) -> None:
+        """Khoi tao bo lam sach voi gioi han toa do dia ly hop le.
+
+        Tham so:
+            coor_limits: bo bon gia tri `(lat_min, lat_max, lng_min, lng_max)` gioi han khu vuc.
+        """
         self.lat_min, self.lat_max, self.lng_min, self.lng_max = coor_limits
 
     @staticmethod
@@ -19,6 +24,7 @@ class LamSach911:
 
         Tham so:
             cot_zip: cot ma buu chinh tho can chuan hoa.
+
         Tra ve:
             Chuoi pandas chua ma buu chinh 5 chu so hoac 'KHONG_RO' neu loi/thieu.
         """
@@ -35,8 +41,10 @@ class LamSach911:
 
         Tham so:
             df: bang du lieu tho can kiem tra.
+
         Tra ve:
-            Khong tra ve gia tri (None) neu bang hop le.
+            None neu bang du lieu hop le.
+
         Ngoai le:
             EmptyDataFrameError: khi bang du lieu rong.
             ColumnsMissingError: khi thieu mot hoac nhieu cot bat buoc.
@@ -56,8 +64,10 @@ class LamSach911:
 
         Tham so:
             df: bang du lieu tho ban dau.
+
         Tra ve:
             Ban sao bang du lieu da loai trung, loc toa do/thoi gian va chuan hoa cot.
+
         Ngoai le:
             EmptyDataFrameError: khi bang du lieu rong.
             ColumnsMissingError: khi thieu mot hoac nhieu cot bat buoc.
@@ -87,16 +97,18 @@ class LamSach911:
 
 
 def lam_sach(df: pd.DataFrame) -> pd.DataFrame:
-    """lam sach bang du lieu cuoc goi 911, khong lam thay doi bang goc.
+    """Lam sach bang du lieu cuoc goi 911, khong lam thay doi bang goc.
 
     Tham so:
         df: bang du lieu tho ban dau.
+
     Tra ve:
-        ban sao bang du lieu da duoc lam sach va chuan hoa.
+        Ban sao bang du lieu da duoc lam sach va chuan hoa.
+
     Ngoai le:
         EmptyDataFrameError: khi bang rong.
         ColumnsMissingError: khi thieu mot trong cac cot bat buoc.
-        EmptyColumnsError: Khi cot chua toan gia tri thieu.
+        EmptyColumnsError: khi mot cot bat buoc chua toan gia tri thieu.
     """
     return LamSach911().lam_sach_bang(df)
 
@@ -107,8 +119,10 @@ def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:
     Tham so:
         truoc: bang du lieu truoc khi duoc lam sach.
         sau: bang du lieu sau khi lam sach.
+
     Tra ve:
-        mot tu dien co khoa la cac khuyet tat va gia tri la cac gia tri nguyen.
+        Tu dien co khoa la ten loai khuyet tat va gia tri la so luong tuong ung.
+
     Ngoai le:
         EmptyDataFrameError: khi bang du lieu sau khi lam sach rong.
     """
@@ -144,7 +158,7 @@ def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:
 
 
 class HopNhatDuLieu:
-    """Lop hop nhat bang cuoc goi 911 da lam sach voi bang thoi tiet theo gio"""
+    """Lop hop nhat bang cuoc goi 911 da lam sach voi bang thoi tiet theo gio."""
 
     cot_key = {"moc_thoi_gian"}
     cot_bat_buoc_tt = {
@@ -157,13 +171,15 @@ class HopNhatDuLieu:
     }
 
     def hop_nhat(self, df_911: pd.DataFrame, df_tt: pd.DataFrame) -> pd.DataFrame:
-        """Ghep bang 911 va thoi tiet theo inner join tren cot 'moc_thoi_gian'.
+        """Ghep bang 911 va thoi tiet theo inner join tren cot `moc_thoi_gian`.
 
         Tham so:
             df_911: bang du lieu cuoc goi 911 da lam sach.
             df_tt: bang du lieu thoi tiet theo gio da nap.
+
         Tra ve:
             Bang du lieu da hop nhat, chi giu cac dong khop moc thoi gian.
+
         Ngoai le:
             EmptyDataFrameError: khi mot trong hai bang dau vao rong.
             ColumnsMissingError: khi mot trong hai bang thieu cot bat buoc.
@@ -191,6 +207,11 @@ class HopNhatDuLieu:
         return df_ket_qua
 
     def __repr__(self) -> str:
+        """Tra ve chuoi bieu dien cua doi tuong bo hop nhat.
+
+        Tra ve:
+            Chuoi ten lop `HopNhatDuLieu()`.
+        """
         return f"{self.__class__.__name__}()"
 
 
@@ -200,8 +221,10 @@ def hop_nhat_du_lieu(df_911: pd.DataFrame, df_tt: pd.DataFrame) -> pd.DataFrame:
     Tham so:
         df_911: bang du lieu cuoc goi 911 da lam sach.
         df_tt: bang du lieu thoi tiet theo gio da nap.
+
     Tra ve:
-        Bang du lieu da hop nhat theo inner join tren 'moc_thoi_gian'.
+        Bang du lieu da hop nhat theo inner join tren `moc_thoi_gian`.
+
     Ngoai le:
         EmptyDataFrameError: khi mot trong hai bang dau vao rong.
         ColumnsMissingError: khi mot trong hai bang thieu cot bat buoc.

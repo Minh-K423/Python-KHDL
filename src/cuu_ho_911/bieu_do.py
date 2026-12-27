@@ -25,7 +25,11 @@ class BieuDoTrungBinhNgay(BieuDo):
     ten_tep = "h1_trung_binh_ngay.png"
 
     def _ve(self, ax: Axes) -> None:
-        """Ve moi nhom thoi tiet thanh mot loat cot, lech sang hai ben."""
+        """Ve moi nhom thoi tiet thanh mot loat cot, lech sang hai ben.
+
+        Tham so:
+            ax: vung ve cua matplotlib.
+        """
         du_lieu, so_ngay = self._phan_tich.gan_nhan_ngay()
         cac_nhom = [nhom for nhom in TEN_NHOM if so_ngay[nhom] > 0]
 
@@ -78,7 +82,11 @@ class BieuDoPhanTramTang(BieuDo):
     ten_tep = "h2_phan_tram_thay_doi.png"
 
     def _ve(self, ax: Axes) -> None:
-        """Ve cot phan tram thay doi cua ngay ret va ngay nong."""
+        """Ve cot phan tram thay doi cua ngay ret va ngay nong so voi ngay on hoa.
+
+        Tham so:
+            ax: vung ve cua matplotlib.
+        """
         du_lieu, so_ngay = self._phan_tich.gan_nhan_ngay()
         cac_nhom = [
             nhom for nhom in ("ret_tuyet", "nong_cuc_doan") if so_ngay[nhom] > 0
@@ -135,7 +143,11 @@ class BieuDoTheoGio(BieuDo):
     ten_tep = "h3_theo_gio.png"
 
     def _ve(self, ax: Axes) -> None:
-        """Ve moi nhom thoi tiet thanh mot duong, kem duong doc o gio cao diem."""
+        """Ve moi nhom thoi tiet thanh mot duong theo 24 gio, kem duong doc o gio cao diem.
+
+        Tham so:
+            ax: vung ve cua matplotlib.
+        """
         du_lieu, so_ngay = self._phan_tich.gan_nhan_ngay()
         du_lieu = du_lieu[self._phan_tich.dk_tat_ca_su_co(du_lieu)]  # hai su co can xet
         cac_gio = list(range(24))
@@ -190,15 +202,21 @@ class BieuDoTheoGio(BieuDo):
 def ve_bieu_do(
     df: pd.DataFrame, thu_muc_ra: str | Path, cau_hinh: dict[str, object] | None = None
 ) -> list[Path]:
-    """Ve ca ba bieu do.
+    """Ve ca ba bieu do va luu thanh cac tep PNG.
+
     Tham so:
         df: bang du lieu da lam sach va hop nhat voi thoi tiet.
-        thu_muc_ra: thu muc luu hinh.
+        thu_muc_ra: thu muc luu cac tep hinh PNG.
+        cau_hinh: tu dien cau hinh phan tich (mac dinh doc tu `cau_hinh.yaml`).
+
     Tra ve:
-        Danh sach duong dan cac tep PNG.
+        Danh sach duong dan cac tep PNG da luu.
+
     Ngoai le:
-        EmptyDataFrameError: khi bang rong khong co su co can ve.
+        EmptyDataFrameError: khi bang rong hoac khong co su co muc tieu can ve.
         ColumnsMissingError: khi thieu cot bat buoc.
+        EmptyColumnsError: khi mot cot bat buoc chua toan gia tri thieu.
+        YAMLError: khi cau hinh phan tich khong hop le.
     """
     phan_tich = tao_bo_phan_tich(df, cau_hinh=cau_hinh)
     if not phan_tich.dk_tat_ca_su_co(df).any():

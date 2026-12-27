@@ -12,21 +12,23 @@ from .lop_co_so import (
 
 
 class PhanTichCuuHo:
-    """Tong hop, thong ke, mo ta, tra loi cau hoi phan tich"""
+    """Tong hop, thong ke, mo ta va tra loi cau hoi phan tich."""
 
     def __init__(
         self, df: pd.DataFrame, phan_loai: BoPhanLoai, cau_hinh: dict[str, object]
     ) -> None:
-        """Khoi tao bo phan tich voi du lieu, bo phan loai va cau hinh
+        """Khoi tao bo phan tich voi du lieu, bo phan loai va cau hinh.
+
         Tham so:
-            df: bang du lieu da lam sach va duoc hop nhat 2 nguon
-            phan_loai: su dung BoPhanLoai de gan nhan cac thoi tiet
-            cau_hinh: tu dien tham so lay tu muc phan_tich cua file cau_hinh.yaml
+            df: bang du lieu da lam sach va hop nhat tu 2 nguon.
+            phan_loai: doi tuong `BoPhanLoai` dung de gan nhan thoi tiet.
+            cau_hinh: tu dien tham so lay tu muc `phan_tich` cua file `cau_hinh.yaml`.
 
         Ngoai le:
-            EmptyDataFrameError: loi bang du lieu truyen vao bi rong
-            ColumnsMissingError: loi thieu cot bat buoc theo cau hinh
-            EmptyColumnsError: loi cot bat buoc chua toan bo gia tri thieu
+            EmptyDataFrameError: khi bang du lieu truyen vao rong hoac None.
+            YAMLError: khi cau hinh thieu khoa hoac sai dinh dang.
+            ColumnsMissingError: khi bang thieu cot bat buoc theo cau hinh.
+            EmptyColumnsError: khi mot cot bat buoc chua toan bo gia tri thieu.
         """
         if df is None or df.empty:
             raise EmptyDataFrameError("Bang du lieu bi rong")
@@ -78,12 +80,16 @@ class PhanTichCuuHo:
         self._df[cot_thoi_gian] = pd.to_datetime(self._df[cot_thoi_gian])
 
     def _lay_cau_hinh(self, khoa: str) -> str:
-        """Lay cac gia tri tu cau_hinh
+        """Lay gia tri chuoi cua mot khoa tu cau hinh phan tich.
+
         Tham so:
-            khoa: cau hinh can lay
+            khoa: ten khoa cau hinh can lay.
+
+        Tra ve:
+            Gia tri chuoi hop le tuong ung voi `khoa`.
 
         Ngoai le:
-            YAMLError: loi khi file cau_hinh khong chua khoa can tim
+            YAMLError: khi `khoa` khong ton tai, khong phai chuoi hoac rong.
         """
         gia_tri = self._cau_hinh.get(khoa)
         if not isinstance(gia_tri, str) or not gia_tri.strip():
@@ -92,26 +98,39 @@ class PhanTichCuuHo:
 
     @property
     def cau_hinh(self) -> dict[str, object]:
-        """Tra ve ban sao cau hinh phan tich"""
+        """Tra ve ban sao cau hinh phan tich.
+
+        Tra ve:
+            Tu dien ban sao cua cau hinh phan tich hien tai.
+        """
         return dict(self._cau_hinh)
 
     def __len__(self) -> int:
-        """Dem so dong cua bang du lieu dang phan tich"""
+        """Dem so dong cua bang du lieu dang phan tich.
+
+        Tra ve:
+            So dong cua bang du lieu `self._df`.
+        """
         return len(self._df)
 
     def __repr__(self) -> str:
-        """Tra ve cac mo ta cua PhanTichCuuHo"""
+        """Tra ve chuoi mo ta doi tuong `PhanTichCuuHo`.
+
+        Tra ve:
+            Chuoi tom tat so dong du lieu va bo phan loai.
+        """
         return f"PhanTichCuuHo(so dong: {len(self._df)}, BoPhanLoai: {self._phan_loai})"
 
     @staticmethod
     def phan_tram_tang(cuc_doan: float, binh_thuong: float) -> float:
-        """Tinh phan tram tang giua gia tri vao cac ngay cuc_doan va cac ngay binh_thuong
+        """Tinh phan tram thay doi giua ngay cuc doan va ngay binh thuong.
+
         Tham so:
-            cuc_doan: gia tri ngay so sanh (co the la ret_tuyet hoac nong_cuc_doan)
-            binh_thuong: gia tri lam moc so sanh (on_hoa)
+            cuc_doan: gia tri ngay so sanh (`ret_tuyet` hoac `nong_cuc_doan`).
+            binh_thuong: gia tri lam moc so sanh (`on_hoa`).
 
         Tra ve:
-            Phan tram chenh lech giua cuc_doan va binh_thuong, lam tron 2 chu so thap phan
+            Phan tram chenh lech giua `cuc_doan` va `binh_thuong`, lam tron 2 chu so thap phan.
         """
         if binh_thuong <= 0:
             return 0.0
@@ -119,9 +138,13 @@ class PhanTichCuuHo:
         return round(float(ty_le), 2)
 
     def gan_nhan_ngay(self) -> tuple[pd.DataFrame, dict[str, int]]:
-        """Goi BoPhanLoai de gan nhan thoi tiet tung gio xong tong hop theo ngay
+        """Goi `BoPhanLoai` de gan nhan thoi tiet tung gio roi tong hop theo ngay.
+
         Tra ve:
-            Cap (DataFrame chua cot 'nhom_thoi_tiet', tu dien chua so ngay moi nhom)
+            Cap `(df_ket_qua, so_ngay)` gom DataFrame co cot `nhom_thoi_tiet` va tu dien so ngay moi nhom.
+
+        Ngoai le:
+            YAMLError: khi thieu khoa ten cot trong cau hinh.
         """
         cot_thoi_gian = self._lay_cau_hinh("thoi_diem")
         cot_nhiet_do = self._lay_cau_hinh("nhiet_do")
@@ -155,12 +178,17 @@ class PhanTichCuuHo:
         return df_ket_qua, so_ngay
 
     def dk_su_co(self, df: pd.DataFrame, khoa_su_co: str) -> pd.Series:
-        """Loc cac dong khop chi_tiet_su_co (va nhom_su_co neu co cau hinh)
+        """Loc cac dong khop `chi_tiet_su_co` va `nhom_su_co` neu co trong cau hinh.
+
         Tham so:
-            df: bang du lieu can kiem tra
-            khoa_su_co: su co tai nan giao thong hoac tai nan y te
+            df: bang du lieu can kiem tra.
+            khoa_su_co: khoa su co trong cau hinh (`tai_nan_y_te` hoac `tai_nan_giao_thong`).
+
         Tra ve:
-            pd.Series gom cac dong true/false
+            Chuoi boolean `pd.Series` danh dau cac dong thoa dieu kien.
+
+        Ngoai le:
+            YAMLError: khi thieu khoa ten cot trong cau hinh.
         """
         thong_tin_tai_nan = self._cau_hinh[khoa_su_co]
         cot_ly_do = self._lay_cau_hinh("ly_do")
@@ -179,11 +207,13 @@ class PhanTichCuuHo:
         return dieu_kien
 
     def dk_tat_ca_su_co(self, df: pd.DataFrame) -> pd.Series:
-        """Loc tat ca cuoc goi thoa cac dieu kien
+        """Loc tat ca cuoc goi thuoc hai nhom su co muc tieu.
+
         Tham so:
-            df: DataFrame can loc.
+            df: bang du lieu can loc.
+
         Tra ve:
-            pd.Series gom cac gia tri true/false
+            Chuoi boolean `pd.Series` danh dau cac dong thuoc su co y te hoac giao thong.
         """
         return self.dk_su_co(df, "tai_nan_y_te") | self.dk_su_co(
             df, "tai_nan_giao_thong"
@@ -196,15 +226,16 @@ class PhanTichCuuHo:
         su_co: str,
         nhom_thoi_tiet: str,
     ) -> float:
-        """Tinh so cuoc goi trung binh moi ngay cho 1 su co va nhom thoi tiet
+        """Tinh so cuoc goi trung binh moi ngay cho mot su co va mot nhom thoi tiet.
+
         Tham so:
-            df_gan_nhan: DataFrame da duoc gan nhan
-            so_ngay: tu dien chua so ngay cua moi nhom thoi tiet
-            su_co: ten su co dang xet
-            nhom_thoi_tiet: ten nhom thoi tiet dang xet
+            df_gan_nhan: bang du lieu da duoc gan nhan `nhom_thoi_tiet`.
+            so_ngay: tu dien chua so ngay cua moi nhom thoi tiet.
+            su_co: khoa su co dang xet (`tai_nan_y_te` hoac `tai_nan_giao_thong`).
+            nhom_thoi_tiet: ten nhom thoi tiet dang xet.
 
         Tra ve:
-            Trung binh so cuoc goi theo ngay (khong lam tron)
+            Trung binh so cuoc goi theo ngay (bang 0.0 neu nhom khong co ngay nao).
         """
         tong_ngay = so_ngay.get(nhom_thoi_tiet, 0)
         if tong_ngay == 0:
@@ -219,11 +250,12 @@ class PhanTichCuuHo:
         self, df: pd.DataFrame | None = None
     ) -> tuple[int, int, float]:
         """Tinh gio cao diem, so ca va ty le (%) tren hai nhom su co muc tieu.
+
         Tham so:
-            df: bang du lieu can tinh (mac dinh dung self._df).
+            df: bang du lieu can tinh (mac dinh dung `self._df`).
 
         Tra ve:
-            Bo (gio_cao_diem, so_ca_cao_diem, ty_le_phan_tram).
+            Bo `(gio_cao_diem, so_ca_cao_diem, ty_le_phan_tram)`.
 
         Ngoai le:
             EmptyDataFrameError: khi khong co cuoc goi nao thuoc hai nhom su co muc tieu.
@@ -241,16 +273,17 @@ class PhanTichCuuHo:
         return gio_cao_diem, so_ca_cao_diem, ty_le_cao_diem
 
     def tong_hop(self, theo: list[str]) -> pd.DataFrame:
-        """Tong hop so lieu theo cac cot duoc truyen vao
+        """Tong hop so lieu theo cac cot duoc chi dinh.
+
         Tham so:
-            theo: cac cot can xet
+            theo: danh sach ten cot dung de nhom.
 
         Tra ve:
-            bang gom cac gia tri nhu so cuoc goi, nhiet do trung binh, do lech chuan,...
+            Bang moi, moi dong la mot nhom, kem cac cot thong ke mo ta.
 
         Ngoai le:
-            EmptyColumnsError: loi cot bi rong
-            ColumnsMissingError: loi cac cot can xet khong ton tai
+            EmptyColumnsError: khi danh sach `theo` rong.
+            ColumnsMissingError: khi mot ten cot trong `theo` khong co trong `self._df`.
         """
         if not theo:
             raise EmptyColumnsError("Danh sach cac cot nhom 'theo' bi rong")
@@ -279,12 +312,13 @@ class PhanTichCuuHo:
         return bang
 
     def tra_loi_cau_hoi(self) -> dict[str, object]:
-        """Tinh cac chi so de tra loi cau hoi phan tich
+        """Tinh cac chi so de tra loi cau hoi phan tich.
+
         Tra ve:
-            Tu dien chua cac gia tri de tra loi cau hoi nghien cuu
+            Tu dien chua cac chi so thong ke tra loi cau hoi nghien cuu.
 
         Ngoai le:
-            EmptyDataFrameError: loi du lieu de tinh gio cao diem bi rong
+            EmptyDataFrameError: khi khong co du lieu su co muc tieu de tinh gio cao diem.
         """
         df_gan_nhan, so_ngay = self.gan_nhan_ngay()
         tim_on_hoa = self.trung_binh_ngay(
@@ -340,12 +374,21 @@ class PhanTichCuuHo:
 def tao_bo_phan_tich(
     df: pd.DataFrame, cau_hinh: dict[str, object] | None = None
 ) -> PhanTichCuuHo:
-    """Khoi tao BoPhanLoai tu cau hinh mac dinh trong file cau_hinh
+    """Khoi tao `PhanTichCuuHo` va `BoPhanLoai` tu cau hinh phan tich.
+
     Tham so:
-        df: bang du lieu
+        df: bang du lieu da lam sach va hop nhat.
+        cau_hinh: tu dien cau hinh phan tich (mac dinh doc muc `phan_tich` trong `cau_hinh.yaml`).
 
     Tra ve:
-        PhanTichCuuHo chua cac tham so tuong ung
+        Doi tuong `PhanTichCuuHo` da duoc khoi tao voi tham so tuong ung.
+
+    Ngoai le:
+        PathNotFoundError: khi khong tim thay tep `cau_hinh.yaml`.
+        YAMLError: khi tep hoac tu dien cau hinh thieu khoa/sai dinh dang.
+        EmptyDataFrameError: khi bang `df` rong.
+        ColumnsMissingError: khi `df` thieu cot bat buoc.
+        EmptyColumnsError: khi mot cot bat buoc chua toan gia tri thieu.
     """
     if cau_hinh is None:
         cau_hinh = doc_cau_hinh("phan_tich")
@@ -359,31 +402,37 @@ def tao_bo_phan_tich(
 
 
 def tong_hop(df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
-    """Tong hop so lieu theo cac cot trong 'theo'
+    """Tong hop so lieu theo cac cot duoc chi dinh.
+
     Tham so:
-        df: bang du lieu
-        theo: danh sach cac cot dang xet
+        df: bang du lieu da lam sach va hop nhat.
+        theo: danh sach ten cot dung de nhom.
 
     Tra ve:
-        bang moi chua cac nhom kem thong tin
+        Bang moi, moi dong la mot nhom, kem cac cot thong ke mo ta.
 
     Ngoai le:
-        ColumnsMissingError: loi thieu cot phan tich
-        EmptyColumnsError: loi cot phan tich bi rong
+        EmptyDataFrameError: khi bang `df` rong.
+        ColumnsMissingError: khi mot ten cot trong `theo` hoac cot bat buoc khong co trong `df`.
+        EmptyColumnsError: khi danh sach `theo` rong hoac cot bat buoc toan gia tri thieu.
+        YAMLError: khi cau hinh phan tich khong hop le.
     """
     return tao_bo_phan_tich(df).tong_hop(theo)
 
 
 def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
-    """Phan tich du lieu va tra ve cac thong so de tra loi cau hoi nghien cuu
+    """Phan tich du lieu va tra ve cac thong so de tra loi cau hoi nghien cuu.
+
     Tham so:
-        df: bang du lieu
+        df: bang du lieu da lam sach va hop nhat.
 
     Tra ve:
-        tu dien chua cac ket qua
+        Tu dien chua cac chi so ket qua phan tich.
 
     Ngoai le:
-        EmptyDataFrameError: loi bang du lieu dang xet bi rong
-        ColumnsMissingError: loi thieu cot phan tich
+        EmptyDataFrameError: khi bang `df` rong hoac khong co su co muc tieu.
+        ColumnsMissingError: khi `df` thieu cot phan tich bat buoc.
+        EmptyColumnsError: khi mot cot phan tich bat buoc toan gia tri thieu.
+        YAMLError: khi cau hinh phan tich khong hop le.
     """
     return tao_bo_phan_tich(df).tra_loi_cau_hoi()

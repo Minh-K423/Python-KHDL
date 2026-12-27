@@ -13,10 +13,12 @@ class NapCuocGoi911(LopNapDuLieu):
 
         Tham so:
             duong_dan: duong dan den tep CSV du lieu 911.
+
         Tra ve:
             Bang du lieu cuoc goi 911 doc tu tep CSV.
+
         Ngoai le:
-            PathNotFoundError: khi tep duong_dan khong ton tai.
+            PathNotFoundError: khi tep `duong_dan` khong ton tai.
             EmptyDataFrameError: khi tep CSV khong co dong du lieu nao.
         """
         p = Path(duong_dan)
@@ -44,10 +46,12 @@ class NapThoiTiet(LopNapDuLieu):
 
         Tham so:
             duong_dan: duong dan den tep CSV du lieu thoi tiet.
+
         Tra ve:
             Bang du lieu thoi tiet da doi ten cot, quy doi mui gio va loai trung.
+
         Ngoai le:
-            PathNotFoundError: khi tep duong_dan khong ton tai.
+            PathNotFoundError: khi tep `duong_dan` khong ton tai.
             EmptyDataFrameError: khi tep CSV khong co dong du lieu nao.
         """
         p = Path(duong_dan)
@@ -71,10 +75,12 @@ def nap_du_lieu(duong_dan: str | Path) -> pd.DataFrame:
 
     Tham so:
         duong_dan: duong dan den tep CSV can nap.
+
     Tra ve:
         Bang du lieu da duoc nap bang lop tuong ung.
+
     Ngoai le:
-        PathNotFoundError: khi tep duong_dan khong ton tai.
+        PathNotFoundError: khi tep `duong_dan` khong ton tai.
         EmptyDataFrameError: khi tep CSV khong co dong du lieu nao.
     """
     p = Path(duong_dan)
