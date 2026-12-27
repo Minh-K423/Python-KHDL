@@ -31,6 +31,13 @@ class PipelineExecutionError(Exception):
         tep: str | Path | None = None,
         cot: str | None = None,
     ) -> None:
+        """Khoi tao ngoai le khi thuc thi pipeline kem thong tin tep va cot lien quan.
+
+        Tham so:
+            thong_bao: mo ta nguyen nhan xay ra loi.
+            tep: duong dan hoac ten tep lien quan den loi (neu co).
+            cot: ten cot du lieu lien quan den loi (neu co).
+        """
         self.tep = str(tep) if tep is not None else None
         self.cot = cot
         chi_tiet = []
@@ -43,7 +50,17 @@ class PipelineExecutionError(Exception):
 
 
 def doc_cau_hinh(duong_dan: Path) -> dict[str, Any]:
-    """Doc toan bo tep cau hinh YAML thong qua cuu_ho_911.cau_hinh"""
+    """Doc toan bo tep cau hinh YAML thong qua `cuu_ho_911.cau_hinh`.
+
+    Tham so:
+        duong_dan: duong dan den tep cau hinh YAML.
+
+    Tra ve:
+        Tu dien chua toan bo noi dung cau hinh cua du an.
+
+    Ngoai le:
+        PipelineExecutionError: khi khong tim thay tep hoac tep YAML khong hop le.
+    """
     try:
         return doc_cau_hinh_yaml(muc=None, duong_dan=duong_dan)
     except (PathNotFoundError, YAMLError) as exc:
@@ -51,7 +68,14 @@ def doc_cau_hinh(duong_dan: Path) -> dict[str, Any]:
 
 
 def ghep_duong_dan(duong_dan_tuong_doi: str | Path) -> Path:
-    """Giai quyet duong dan tuong doi tinh tu thu muc goc du an."""
+    """Giai quyet duong dan tuong doi tinh tu thu muc goc du an.
+
+    Tham so:
+        duong_dan_tuong_doi: duong dan tuong doi hoac tuyet doi can chuan hoa.
+
+    Tra ve:
+        Doi tuong `Path` tro den vi tri tuyet doi tuong ung.
+    """
     p = Path(duong_dan_tuong_doi)
     if p.is_absolute():
         return p
@@ -59,7 +83,14 @@ def ghep_duong_dan(duong_dan_tuong_doi: str | Path) -> Path:
 
 
 def thiet_lap_nhat_ky(duong_dan_log: Path) -> logging.Logger:
-    """Cau hinh logging ghi chi tiet vao ket_qua/nhat_ky.log."""
+    """Cau hinh logging ghi chi tiet qua trinh chay vao tep nhat_ky.log.
+
+    Tham so:
+        duong_dan_log: duong dan tep log (vi du `ket_qua/nhat_ky.log`).
+
+    Tra ve:
+        Doi tuong `logging.Logger` da gan `FileHandler` muc INFO.
+    """
     duong_dan_log.parent.mkdir(parents=True, exist_ok=True)
     logger = logging.getLogger("cuu_ho_911")
     logger.setLevel(logging.INFO)
@@ -73,7 +104,11 @@ def thiet_lap_nhat_ky(duong_dan_log: Path) -> logging.Logger:
 
 
 def tao_bo_phan_tich_tham_so() -> argparse.ArgumentParser:
-    """Tao ArgumentParser dung theo dac ta cua chay.py."""
+    """Tao `ArgumentParser` dung theo mieu ta dong lenh cua `chay.py`.
+
+    Tra ve:
+        Doi tuong `argparse.ArgumentParser` da khai bao `--giai-doan` va `--cau-hinh`.
+    """
     parser = argparse.ArgumentParser(
         prog="chay.py",
         description="Chay quy trinh xu ly va phan tich du lieu cuu ho 911.",
@@ -97,7 +132,18 @@ def chay_nap(
     cau_hinh: dict[str, Any],
     logger: logging.Logger,
 ) -> dict[str, Any]:
-    """Giai doan 1: Nap du lieu tho 911 va thoi tiet tu data/raw/."""
+    """Nap du lieu tho 911 va thoi tiet tu `data/raw/`.
+
+    Tham so:
+        cau_hinh: tu dien cau hinh toan bo du an doc tu `cau_hinh.yaml`.
+        logger: doi tuong logger ghi nhat ky qua trinh nap.
+
+    Tra ve:
+        Tu dien chua `df_911`, `df_thoi_tiet` va duong dan tuong doi cua hai tep nguon.
+
+    Ngoai le:
+        PipelineExecutionError: khi thieu tep nguon, thieu cot hoac loi khi doc CSV.
+    """
     from cuu_ho_911.nap import nap_du_lieu
 
     duong_dan = cau_hinh.get("duong_dan", {})
@@ -163,7 +209,19 @@ def chay_lam_sach(
     logger: logging.Logger,
     du_lieu_nap: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Giai doan 2: Lam sach du lieu tung nguon vao data/interim/ va hop nhat vao data/processed/."""
+    """Lam sach tung nguon vao `data/interim/` va hop nhat vao `data/processed/`.
+
+    Tham so:
+        cau_hinh: tu dien cau hinh toan bo du an.
+        logger: doi tuong logger ghi nhat ky qua trinh lam sach.
+        du_lieu_nap: ket qua tra ve tu `chay_nap` (mac dinh None se tu nap lai tu CSV).
+
+    Tra ve:
+        Tu dien chua duong dan cac tep trung gian/hop nhat, `df_hop_nhat`, so dong va `thong_ke_lam_sach`.
+
+    Ngoai le:
+        PipelineExecutionError: khi loi nap, loi lam sach hoac loi hop nhat du lieu.
+    """
 
     from cuu_ho_911.lam_sach import hop_nhat_du_lieu, lam_sach, thong_ke_lam_sach
     from cuu_ho_911.nap import nap_du_lieu
@@ -274,7 +332,14 @@ def chay_lam_sach(
 
 
 def _duong_dan_tuong_doi(duong_dan: Path) -> str:
-    """Chuyen duong dan sang chuan POXIS so voi thu muc goc cua du an"""
+    """Chuyen duong dan sang chuan POSIX tuong doi so voi thu muc goc du an.
+
+    Tham so:
+        duong_dan: doi tuong `Path` can chuyen doi.
+
+    Tra ve:
+        Chuoi duong dan dang POSIX tuong doi (hoac tuyet doi neu nam ngoai thu muc goc).
+    """
     try:
         return duong_dan.resolve().relative_to(THU_MUC_GOC).as_posix()
     except (
@@ -294,7 +359,24 @@ def ghi_tom_tat(
     bang: list[str] | None = None,
     thoi_gian_chay_giay: float = 0.0,
 ) -> Path:
-    """Ghi ket_qua/tom_tat.json"""
+    """Ghi thong tin tong hop va ket qua chay pipeline vao `ket_qua/tom_tat.json`.
+
+    Tham so:
+        cau_hinh: tu dien cau hinh toan bo du an.
+        so_dong_tho: so dong du lieu 911 tho truoc khi lam sach.
+        so_dong_sach: so dong du lieu sau khi lam sach va hop nhat.
+        thong_ke_lam_sach: tu dien dem cac loai khuyet tat da xu ly.
+        ket_qua: tu dien cac chi so tra loi cau hoi phan tich.
+        hinh: danh sach duong dan tuong doi den cac tep bieu do PNG.
+        bang: danh sach duong dan tuong doi den cac tep bang tong hop CSV.
+        thoi_gian_chay_giay: tong thoi gian thuc thi tinh bang giay.
+
+    Tra ve:
+        Duong dan den tep `tom_tat.json` vua ghi.
+
+    Ngoai le:
+        PipelineExecutionError: khi muc `thong_tin_du_an` trong cau hinh khong phai dict.
+    """
     thong_tin = cau_hinh.get("thong_tin_du_an", {})
     if not isinstance(thong_tin, dict):
         raise PipelineExecutionError(
@@ -369,7 +451,17 @@ def ghi_tom_tat(
 
 
 def _doc_du_lieu_hop_nhat(cau_hinh: dict[str, Any]) -> pd.DataFrame:
-    """Doc du lieu hop nhat tu data/processed/ khi chay giai doan doc lap"""
+    """Doc du lieu hop nhat tu `data/processed/` khi chay giai doan doc lap.
+
+    Tham so:
+        cau_hinh: tu dien cau hinh toan bo du an.
+
+    Tra ve:
+        Bang du lieu hop nhat da phan tich cot moc thoi gian thanh kieu datetime.
+
+    Ngoai le:
+        PipelineExecutionError: khi tep du lieu hop nhat chua ton tai hoac doc bi loi.
+    """
     duong_dan = cau_hinh.get("duong_dan", {})
     rel_hop_nhat = duong_dan.get("file_hop_nhat", "data/processed/du_lieu_hop_nhat.csv")
     file_hop_nhat = ghep_duong_dan(rel_hop_nhat)
@@ -395,7 +487,19 @@ def chay_phan_tich(
     logger: logging.Logger,
     df_hop_nhat: pd.DataFrame | None = None,
 ) -> dict[str, Any]:
-    """Giai doan 3: Phan tich du lieu da hop nhat va xuat tom_tat.json + ket_qua/bang/*.csv."""
+    """Phan tich du lieu da hop nhat va xuat cac bang CSV vao `ket_qua/bang/`.
+
+    Tham so:
+        cau_hinh: tu dien cau hinh toan bo du an.
+        logger: doi tuong logger ghi nhat ky qua trinh phan tich.
+        df_hop_nhat: bang du lieu da hop nhat (mac dinh None se doc tu tep CSV da luu).
+
+    Tra ve:
+        Tu dien chua `ket_qua` phan tich va `bang` (danh sach duong dan cac tep CSV).
+
+    Ngoai le:
+        PipelineExecutionError: khi thieu muc `phan_tich` hoac xay ra loi trong qua trinh phan tich.
+    """
 
     from cuu_ho_911.phan_tich import tao_bo_phan_tich
 
@@ -518,7 +622,19 @@ def chay_bieu_do(
     logger: logging.Logger,
     df_hop_nhat: pd.DataFrame | None = None,
 ) -> list[str]:
-    """Giai doan 4: Ve bieu do tu du lieu hop nhat vao ket_qua/hinh/."""
+    """Ve cac bieu do tu du lieu hop nhat va luu vao `ket_qua/hinh/`.
+
+    Tham so:
+        cau_hinh: tu dien cau hinh toan bo du an.
+        logger: doi tuong logger ghi nhat ky qua trinh ve bieu do.
+        df_hop_nhat: bang du lieu da hop nhat (mac dinh None se doc tu tep CSV da luu).
+
+    Tra ve:
+        Danh sach duong dan tuong doi den cac tep bieu do PNG da tao.
+
+    Ngoai le:
+        PipelineExecutionError: khi thieu muc `phan_tich` hoac xay ra loi khi ve bieu do.
+    """
     from cuu_ho_911.bieu_do import ve_bieu_do
 
     duong_dan = cau_hinh.get("duong_dan", {})
@@ -550,7 +666,14 @@ def chay_bieu_do(
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Diem vao chinh cua chuong trinh."""
+    """Diem vao chinh dieu phoi cac giai doan xu ly cua chuong trinh.
+
+    Tham so:
+        argv: danh sach tham so dong lenh tuy chon (mac dinh None doc tu `sys.argv`).
+
+    Tra ve:
+        Ma thoat chuong trinh (`0` neu thanh cong, khac `0` neu co loi).
+    """
     bat_dau = time.perf_counter()
     parser = tao_bo_phan_tich_tham_so()
     try:
