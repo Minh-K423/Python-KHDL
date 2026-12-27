@@ -42,6 +42,10 @@ class YAMLError(AllKindError):
 class LopNapDuLieu(ABC):
     """Lop dinh nghia giao dien nap du lieu tu tep."""
 
+    def __init__(self) -> None:
+        """Khoi tao bo dem nhat ky dong du lieu cho bo nap."""
+        self.thong_ke_loai: dict[str, int] = {}
+
     @abstractmethod
     def nap(self, duong_dan: str | Path) -> pd.DataFrame:
         """Nap du lieu tu nguon va tra ve DataFrame.

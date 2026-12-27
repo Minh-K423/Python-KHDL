@@ -17,6 +17,7 @@ class LamSach911:
             coor_limits: bo bon gia tri `(lat_min, lat_max, lng_min, lng_max)` gioi han khu vuc.
         """
         self.lat_min, self.lat_max, self.lng_min, self.lng_max = coor_limits
+        self.thong_ke_loai: dict[str, int] = {}
 
     @staticmethod
     def chuan_hoa_cot_zip(cot_zip: pd.Series) -> pd.Series:
@@ -74,13 +75,27 @@ class LamSach911:
             EmptyColumnsError: khi mot cot bat buoc chua toan gia tri thieu.
         """
         self.kiem_tra_hop_le(df)
+        so_dong_vao = len(df)
         kq_df = df.drop_duplicates(subset=None, keep="first").copy()
+        so_loai_trung = so_dong_vao - len(kq_df)
+        truoc_toa_do = len(kq_df)
         dung_vi_tri = kq_df["lat"].between(self.lat_min, self.lat_max) & kq_df[
             "lng"
         ].between(self.lng_min, self.lng_max)
         kq_df = kq_df[dung_vi_tri].copy()
+        so_loai_toa_do = truoc_toa_do - len(kq_df)
+        truoc_thoi_gian = len(kq_df)
         kq_df["timeStamp"] = pd.to_datetime(kq_df["timeStamp"], errors="coerce")
         kq_df = kq_df.dropna(subset=["timeStamp"]).copy()
+        so_loai_thoi_gian = truoc_thoi_gian - len(kq_df)
+        self.thong_ke_loai = {
+            "so_dong_vao": so_dong_vao,
+            "so_dong_ra": len(kq_df),
+            "so_dong_bi_loai": so_dong_vao - len(kq_df),
+            "ban_ghi_trung": so_loai_trung,
+            "toa_do_ngoai_vung": so_loai_toa_do,
+            "thoi_gian_khong_hop_le": so_loai_thoi_gian,
+        }
         kq_df["moc_thoi_gian"] = kq_df["timeStamp"].dt.floor("h")
         kq_df["zip"] = self.chuan_hoa_cot_zip(kq_df["zip"])
         kq_df["twp"] = (
@@ -170,6 +185,10 @@ class HopNhatDuLieu:
         "Do_am_%",
     }
 
+    def __init__(self) -> None:
+        """Khoi tao bo hop nhat va bo dem nhat ky so dong."""
+        self.thong_ke_loai: dict[str, int] = {}
+
     def hop_nhat(self, df_911: pd.DataFrame, df_tt: pd.DataFrame) -> pd.DataFrame:
         """Ghep bang 911 va thoi tiet theo inner join tren cot `moc_thoi_gian`.
 
@@ -204,6 +223,12 @@ class HopNhatDuLieu:
             "h"
         )
         df_ket_qua = pd.merge(bang_911, bang_tt, on="moc_thoi_gian", how="inner")
+        self.thong_ke_loai = {
+            "so_dong_vao_911": len(df_911),
+            "so_dong_vao_thoi_tiet": len(df_tt),
+            "so_dong_ra": len(df_ket_qua),
+            "so_dong_bi_loai": len(df_911) - len(df_ket_qua),
+        }
         return df_ket_qua
 
     def __repr__(self) -> str:

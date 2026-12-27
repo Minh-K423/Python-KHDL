@@ -82,14 +82,15 @@ def ghep_duong_dan(duong_dan_tuong_doi: str | Path) -> Path:
     return THU_MUC_GOC / p
 
 
-def thiet_lap_nhat_ky(duong_dan_log: Path) -> logging.Logger:
-    """Cau hinh logging ghi chi tiet qua trinh chay vao tep nhat_ky.log.
+def thiet_lap_nhat_ky(duong_dan_log: Path, che_do: str = "w") -> logging.Logger:
+    """Cau hinh logging ghi chi tiet qua trinh chay vao tep nhat_ky.log va stderr.
 
     Tham so:
         duong_dan_log: duong dan tep log (vi du `ket_qua/nhat_ky.log`).
+        che_do: che do mo tep log (`"w"` ghi de khi chay toan bo, `"a"` ghi noi khi chay le).
 
     Tra ve:
-        Doi tuong `logging.Logger` da gan `FileHandler` muc INFO.
+        Doi tuong `logging.Logger` da gan `FileHandler` va `StreamHandler` muc INFO.
     """
     duong_dan_log.parent.mkdir(parents=True, exist_ok=True)
     logger = logging.getLogger("cuu_ho_911")
@@ -97,9 +98,34 @@ def thiet_lap_nhat_ky(duong_dan_log: Path) -> logging.Logger:
     logger.handlers.clear()
     logger.propagate = False
 
-    handler = logging.FileHandler(duong_dan_log, mode="w", encoding="utf-8")
-    handler.setFormatter(logging.Formatter("%(asctime)s [%(levelname)s] %(message)s"))
-    logger.addHandler(handler)
+    dinh_dang = logging.Formatter("%(asctime)s [%(levelname)s] %(message)s")
+
+    file_handler = logging.FileHandler(duong_dan_log, mode=che_do, encoding="utf-8")
+    file_handler.setFormatter(dinh_dang)
+    logger.addHandler(file_handler)
+
+    stream_handler = logging.StreamHandler(sys.stderr)
+    stream_handler.setFormatter(dinh_dang)
+    logger.addHandler(stream_handler)
+    return logger
+
+
+def _thiet_lap_logger_du_phong() -> logging.Logger:
+    """Tao logger ghi ra stderr khi gap loi truoc luc thiet lap tep nhat ky.
+
+    Tra ve:
+        Doi tuong `logging.Logger` ghi ra `sys.stderr`.
+    """
+    logger = logging.getLogger("cuu_ho_911.du_phong")
+    logger.setLevel(logging.INFO)
+    logger.handlers.clear()
+    logger.propagate = False
+
+    stream_handler = logging.StreamHandler(sys.stderr)
+    stream_handler.setFormatter(
+        logging.Formatter("%(asctime)s [%(levelname)s] %(message)s")
+    )
+    logger.addHandler(stream_handler)
     return logger
 
 
@@ -144,7 +170,7 @@ def chay_nap(
     Ngoai le:
         PipelineExecutionError: khi thieu tep nguon, thieu cot hoac loi khi doc CSV.
     """
-    from cuu_ho_911.nap import nap_du_lieu
+    from cuu_ho_911.nap import NapCuocGoi911, NapThoiTiet
 
     duong_dan = cau_hinh.get("duong_dan", {})
     rel_911 = duong_dan.get("file_911", "data/raw/911.csv")
@@ -164,8 +190,9 @@ def chay_nap(
 
     logger.info("Bat dau giai doan nap: 911=%s, thoi_tiet=%s", rel_911, rel_thoi_tiet)
 
+    bo_nap_911 = NapCuocGoi911()
     try:
-        df_911 = nap_du_lieu(tep_911)
+        df_911 = bo_nap_911.nap(tep_911)
     except KeyError as exc:
         raise PipelineExecutionError(
             "Thieu cot bat buoc khi nap du lieu 911", tep=rel_911, cot=str(exc)
@@ -175,8 +202,9 @@ def chay_nap(
             f"Loi khi nap du lieu 911: {exc}", tep=rel_911
         ) from exc
 
+    bo_nap_thoi_tiet = NapThoiTiet()
     try:
-        df_thoi_tiet = nap_du_lieu(tep_thoi_tiet)
+        df_thoi_tiet = bo_nap_thoi_tiet.nap(tep_thoi_tiet)
     except KeyError as exc:
         raise PipelineExecutionError(
             "Thieu cot bat buoc khi nap du lieu thoi tiet",
@@ -188,14 +216,21 @@ def chay_nap(
             f"Loi khi nap du lieu thoi tiet: {exc}", tep=rel_thoi_tiet
         ) from exc
 
+    tk_911 = bo_nap_911.thong_ke_loai
+    tk_tt = bo_nap_thoi_tiet.thong_ke_loai
     logger.info(
-        "Da nap xong: 911=%d dong x %d cot; thoi_tiet=%d dong x %d cot",
-        len(df_911),
+        "Hoan tat giai doan nap: "
+        "911 (vao=%d, ra=%d, bi_loai=%d, ly_do=khong loai dong o buoc nap, so_cot=%d); "
+        "thoi_tiet (vao=%d, ra=%d, bi_loai=%d, ly_do=trung moc_thoi_gian khi doi mui gio UTC -> America/New_York (DST), so_cot=%d)",
+        tk_911["so_dong_vao"],
+        tk_911["so_dong_ra"],
+        tk_911["so_dong_bi_loai"],
         len(df_911.columns),
-        len(df_thoi_tiet),
+        tk_tt["so_dong_vao"],
+        tk_tt["so_dong_ra"],
+        tk_tt["so_dong_bi_loai"],
         len(df_thoi_tiet.columns),
     )
-    print("[Finished] Hoan thanh qua trinh nap")
     return {
         "df_911": df_911,
         "df_thoi_tiet": df_thoi_tiet,
@@ -223,7 +258,7 @@ def chay_lam_sach(
         PipelineExecutionError: khi loi nap, loi lam sach hoac loi hop nhat du lieu.
     """
 
-    from cuu_ho_911.lam_sach import hop_nhat_du_lieu, lam_sach, thong_ke_lam_sach
+    from cuu_ho_911.lam_sach import HopNhatDuLieu, LamSach911, thong_ke_lam_sach
     from cuu_ho_911.nap import nap_du_lieu
 
     duong_dan = cau_hinh.get("duong_dan", {})
@@ -263,10 +298,15 @@ def chay_lam_sach(
         ]  # du_lieu_nap la mot dict tra ve tu chay_nap, chua df_911 va df_thoi_tiet, lay key "df_911" de lay DataFrame cuoc goi 911
         df_thoi_tiet = du_lieu_nap["df_thoi_tiet"]
 
-    logger.info("Bat dau giai doan lam-sach")
+    logger.info(
+        "Bat dau giai doan lam-sach: 911_vao=%d dong, thoi_tiet_vao=%d dong",
+        len(df_911),
+        len(df_thoi_tiet),
+    )
 
+    bo_lam_sach = LamSach911()
     try:
-        df_911_sach = lam_sach(df_911)
+        df_911_sach = bo_lam_sach.lam_sach_bang(df_911)
         thong_ke = thong_ke_lam_sach(df_911, df_911_sach)
     except AllKindError as exc:
         raise PipelineExecutionError(
@@ -290,8 +330,9 @@ def chay_lam_sach(
     df_911_sach.to_csv(tep_911_sach, index=False)
     df_thoi_tiet.to_csv(tep_thoi_tiet_sach, index=False)
 
+    bo_hop_nhat = HopNhatDuLieu()
     try:
-        df_hop_nhat = hop_nhat_du_lieu(df_911_sach, df_thoi_tiet)
+        df_hop_nhat = bo_hop_nhat.hop_nhat(df_911_sach, df_thoi_tiet)
     except AllKindError as exc:
         raise PipelineExecutionError(
             f"Loi khi hop nhat du lieu: {exc}", tep=rel_hop_nhat
@@ -305,21 +346,33 @@ def chay_lam_sach(
     tep_hop_nhat.parent.mkdir(parents=True, exist_ok=True)
     df_hop_nhat.to_csv(tep_hop_nhat, index=False)
 
+    tk_loai_ls = bo_lam_sach.thong_ke_loai
+    tk_loai_hn = bo_hop_nhat.thong_ke_loai
     logger.info(
-        "Da lam sach va hop nhat xong: 911_sach=%d dong -> %s/%s; thoi_tiet_sach=%d dong -> %s/%s; du_lieu_hop_nhat=%d dong -> %s; thong_ke=%s",
-        len(df_911_sach),
+        "Hoan tat buoc lam sach 911: vao=%d, ra=%d -> %s/%s, bi_loai=%d "
+        "(ly_do: ban_ghi_trung=%d, toa_do_ngoai_vung=%d, thoi_gian_khong_hop_le=%d); "
+        "thong_ke_khuyet_tat=%s",
+        tk_loai_ls["so_dong_vao"],
+        tk_loai_ls["so_dong_ra"],
         rel_interim,
         tep_911_sach.name,
-        len(df_thoi_tiet),
-        rel_interim,
-        tep_thoi_tiet_sach.name,
-        len(df_hop_nhat),
-        rel_hop_nhat,
+        tk_loai_ls["so_dong_bi_loai"],
+        tk_loai_ls["ban_ghi_trung"],
+        tk_loai_ls["toa_do_ngoai_vung"],
+        tk_loai_ls["thoi_gian_khong_hop_le"],
         thong_ke,
     )
-    print(
-        "[Finished] Hoan thanh qua trinh lam sach"
-    )  # Neu chay thanh cong, tuc la se in ra duoc dong nay
+    logger.info(
+        "Hoan tat buoc hop nhat (giai doan lam-sach): vao_911=%d, vao_thoi_tiet=%d -> %s/%s, "
+        "ra=%d -> %s, bi_loai=%d (ly_do: khong khop moc_thoi_gian khi inner join - cuoc goi nam ngoai khoang thoi tiet)",
+        tk_loai_hn["so_dong_vao_911"],
+        tk_loai_hn["so_dong_vao_thoi_tiet"],
+        rel_interim,
+        tep_thoi_tiet_sach.name,
+        tk_loai_hn["so_dong_ra"],
+        rel_hop_nhat,
+        tk_loai_hn["so_dong_bi_loai"],
+    )
     return {
         "911_sach": tep_911_sach,
         "thoi_tiet_sach": tep_thoi_tiet_sach,
@@ -513,7 +566,7 @@ def chay_phan_tich(
     if df_hop_nhat is None:
         df_hop_nhat = _doc_du_lieu_hop_nhat(cau_hinh)
 
-    logger.info("Bat dau giai doan phan-tich (%d dong)", len(df_hop_nhat))
+    logger.info("Bat dau giai doan phan-tich: vao=%d dong", len(df_hop_nhat))
 
     try:
         bo_phan_tich = tao_bo_phan_tich(df_hop_nhat, cau_hinh=cau_hinh_pt)
@@ -604,13 +657,26 @@ def chay_phan_tich(
         bang.to_csv(duong_dan_tep, index=False, encoding="utf-8")
         ds_bang.append(_duong_dan_tuong_doi(duong_dan_tep))
 
+    so_dong_vao_pt = len(df_hop_nhat)
+    so_dong_muc_tieu = len(df_muc_tieu)
+    so_dong_ngoai_muc_tieu = so_dong_vao_pt - so_dong_muc_tieu
+    so_dong_khong_ro = int((df_gan_nhan["nhom_thoi_tiet"] == "khong_ro").sum())
+    chi_tiet_bang = ", ".join(
+        f"{ten_tep} ({len(bang)} dong)" for ten_tep, bang in cac_bang.items()
+    )
     logger.info(
-        "Hoan tat giai doan phan-tich: bang=%s (%s); ket_qua=%s",
+        "Hoan tat giai doan phan-tich: vao=%d, ra=%d dong su co muc tieu; "
+        "bi_loai=%d (ly_do: khong thuoc 2 nhom su co muc tieu=%d, nhom_thoi_tiet khong_ro=%d); "
+        "bang=%s (%s); ket_qua=%s",
+        so_dong_vao_pt,
+        so_dong_muc_tieu,
+        so_dong_ngoai_muc_tieu,
+        so_dong_ngoai_muc_tieu,
+        so_dong_khong_ro,
         rel_bang,
-        ", ".join(cac_bang.keys()),
+        chi_tiet_bang,
         ket_qua,
     )
-    print("[Finished] Hoan thanh qua trinh phan tich")
     return {
         "ket_qua": ket_qua,
         "bang": ds_bang,
@@ -636,6 +702,7 @@ def chay_bieu_do(
         PipelineExecutionError: khi thieu muc `phan_tich` hoac xay ra loi khi ve bieu do.
     """
     from cuu_ho_911.bieu_do import ve_bieu_do
+    from cuu_ho_911.phan_tich import tao_bo_phan_tich
 
     duong_dan = cau_hinh.get("duong_dan", {})
     cau_hinh_pt = cau_hinh.get("phan_tich")
@@ -650,8 +717,15 @@ def chay_bieu_do(
     rel_hinh = duong_dan.get("folder_hinh", "ket_qua/hinh")
     thu_muc_hinh = ghep_duong_dan(rel_hinh)
 
-    logger.info("Bat dau giai doan bieu-do -> %s", rel_hinh)
+    so_dong_vao_bd = len(df_hop_nhat)
+    logger.info(
+        "Bat dau giai doan bieu-do: vao=%d dong -> %s", so_dong_vao_bd, rel_hinh
+    )
     try:
+        bo_phan_tich = tao_bo_phan_tich(df_hop_nhat, cau_hinh=cau_hinh_pt)
+        df_gan_nhan, _ = bo_phan_tich.gan_nhan_ngay()
+        so_dong_muc_tieu = int(bo_phan_tich.dk_tat_ca_su_co(df_gan_nhan).sum())
+        so_dong_khong_ro = int((df_gan_nhan["nhom_thoi_tiet"] == "khong_ro").sum())
         cac_tep = ve_bieu_do(df_hop_nhat, thu_muc_hinh, cau_hinh=cau_hinh_pt)
     except AllKindError as exc:
         raise PipelineExecutionError(
@@ -659,9 +733,19 @@ def chay_bieu_do(
             tep="src/cuu_ho_911/bieu_do.py",
         ) from exc
 
+    so_dong_ngoai_muc_tieu = so_dong_vao_bd - so_dong_muc_tieu
     ds_hinh = [_duong_dan_tuong_doi(tep) for tep in cac_tep]
-    logger.info("Hoan tat giai doan bieu-do: %s", ", ".join(ds_hinh))
-    print("[Finished] Hoan thanh qua trinh lam tao bieu do")
+    logger.info(
+        "Hoan tat giai doan bieu-do: vao=%d, ra=%d dong su co muc tieu (%d tep: %s); "
+        "bi_loai=%d (ly_do: khong thuoc 2 nhom su co muc tieu=%d, nhom_thoi_tiet khong_ro=%d)",
+        so_dong_vao_bd,
+        so_dong_muc_tieu,
+        len(ds_hinh),
+        ", ".join(ds_hinh),
+        so_dong_ngoai_muc_tieu,
+        so_dong_ngoai_muc_tieu,
+        so_dong_khong_ro,
+    )
     return ds_hinh
 
 
@@ -689,7 +773,8 @@ def main(argv: list[str] | None = None) -> int:
         rel_nhat_ky = cau_hinh.get("duong_dan", {}).get(
             "nhat_ky", "ket_qua/nhat_ky.log"
         )
-        logger = thiet_lap_nhat_ky(ghep_duong_dan(rel_nhat_ky))
+        che_do_log = "w" if args.giai_doan == "tat-ca" else "a"
+        logger = thiet_lap_nhat_ky(ghep_duong_dan(rel_nhat_ky), che_do=che_do_log)
         logger.info(
             "Khoi chay pipeline: giai_doan=%s, cau_hinh=%s",
             args.giai_doan,
@@ -742,14 +827,12 @@ def main(argv: list[str] | None = None) -> int:
 
         return 0
     except PipelineExecutionError as exc:
-        if logger is not None:
-            logger.error("Loi pipeline: %s", exc)
-        print(f"[loi] {exc}", file=sys.stderr)
+        active_logger = logger if logger is not None else _thiet_lap_logger_du_phong()
+        active_logger.error("Loi pipeline: %s", exc)
         return 1
     except Exception as exc:
-        if logger is not None:
-            logger.exception("Loi khong mong doi: %s", exc)
-        print(f"[loi] Loi he thong: {exc}", file=sys.stderr)
+        active_logger = logger if logger is not None else _thiet_lap_logger_du_phong()
+        active_logger.exception("Loi he thong khong mong doi: %s", exc)
         return 1
 
 

@@ -27,6 +27,11 @@ class NapCuocGoi911(LopNapDuLieu):
         df = pd.read_csv(p, sep=",")
         if df.empty:
             raise EmptyDataFrameError(f"Bang du lieu 911 tai {p} rong")
+        self.thong_ke_loai = {
+            "so_dong_vao": len(df),
+            "so_dong_ra": len(df),
+            "so_dong_bi_loai": 0,
+        }
         return df
 
 
@@ -60,6 +65,7 @@ class NapThoiTiet(LopNapDuLieu):
         df = pd.read_csv(p, skiprows=3)
         if df.empty:
             raise EmptyDataFrameError(f"Bang du lieu thoi tiet tai {p} rong")
+        so_dong_vao = len(df)
         df["moc_thoi_gian"] = (
             pd.to_datetime(df["time"])
             .dt.tz_localize("UTC")
@@ -67,6 +73,14 @@ class NapThoiTiet(LopNapDuLieu):
             .dt.tz_localize(None)
         )
         df = df.drop_duplicates(subset=["moc_thoi_gian"], keep="first")
+        so_dong_ra = len(df)
+        so_dong_trung = so_dong_vao - so_dong_ra
+        self.thong_ke_loai = {
+            "so_dong_vao": so_dong_vao,
+            "so_dong_ra": so_dong_ra,
+            "so_dong_bi_loai": so_dong_trung,
+            "trung_moc_thoi_gian_dst": so_dong_trung,
+        }
         return df.rename(columns=self.doi_ten).drop(columns=["time"])
 
 
