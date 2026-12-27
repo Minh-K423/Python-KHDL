@@ -23,7 +23,7 @@ CAC_GIAI_DOAN = ("nap", "lam-sach", "phan-tich", "bieu-do", "tat-ca")
 
 
 class PipelineExecutionError(Exception):
-    """Loi khi chay pipeline, tuy vao noi dung loi ma tra ve ket qua khac nhau, co the co tep va cot lien quan."""
+    """Loi khi chay pipeline, co the kem thong tin tep va cot lien quan."""
 
     def __init__(
         self,
@@ -87,7 +87,8 @@ def thiet_lap_nhat_ky(duong_dan_log: Path, che_do: str = "w") -> logging.Logger:
 
     Tham so:
         duong_dan_log: duong dan tep log (vi du `ket_qua/nhat_ky.log`).
-        che_do: che do mo tep log (`"w"` ghi de khi chay toan bo, `"a"` ghi noi khi chay le).
+        che_do: che do mo tep log (`"w"` ghi de khi chay toan bo,
+            `"a"` ghi noi khi chay le).
 
     Tra ve:
         Doi tuong `logging.Logger` da gan `FileHandler` va `StreamHandler` muc INFO.
@@ -221,7 +222,9 @@ def chay_nap(
     logger.info(
         "Hoan tat giai doan nap: "
         "911 (vao=%d, ra=%d, bi_loai=%d, ly_do=khong loai dong o buoc nap, so_cot=%d); "
-        "thoi_tiet (vao=%d, ra=%d, bi_loai=%d, ly_do=trung moc_thoi_gian khi doi mui gio UTC -> America/New_York (DST), so_cot=%d)",
+        "thoi_tiet (vao=%d, ra=%d, bi_loai=%d, "
+        "ly_do=trung moc_thoi_gian khi doi mui gio UTC -> America/New_York (DST), "
+        "so_cot=%d)",
         tk_911["so_dong_vao"],
         tk_911["so_dong_ra"],
         tk_911["so_dong_bi_loai"],
@@ -252,12 +255,12 @@ def chay_lam_sach(
         du_lieu_nap: ket qua tra ve tu `chay_nap` (mac dinh None se tu nap lai tu CSV).
 
     Tra ve:
-        Tu dien chua duong dan cac tep trung gian/hop nhat, `df_hop_nhat`, so dong va `thong_ke_lam_sach`.
+        Tu dien chua duong dan cac tep trung gian/hop nhat, `df_hop_nhat`,
+        so dong va `thong_ke_lam_sach`.
 
     Ngoai le:
         PipelineExecutionError: khi loi nap, loi lam sach hoac loi hop nhat du lieu.
     """
-
     from cuu_ho_911.lam_sach import HopNhatDuLieu, LamSach911, thong_ke_lam_sach
     from cuu_ho_911.nap import nap_du_lieu
 
@@ -269,8 +272,8 @@ def chay_lam_sach(
     rel_interim = duong_dan.get("folder_interim", "data/interim")
     rel_hop_nhat = duong_dan.get("file_hop_nhat", "data/processed/du_lieu_hop_nhat.csv")
 
-    # Kiem tra xem du_lieu_nap da duoc truyen vao hay chua,
-    # neu chua thi goi ham nap_du_lieu de nap du lieu tu tep CSV thay vi dua vao du_lieu_nap
+    # Kiem tra xem du_lieu_nap da duoc truyen vao hay chua;
+    # neu chua thi goi ham nap_du_lieu de doc tu tep CSV.
     if du_lieu_nap is None:
         tep_911 = ghep_duong_dan(rel_911)
         tep_thoi_tiet = ghep_duong_dan(rel_thoi_tiet)
@@ -293,9 +296,8 @@ def chay_lam_sach(
                 f"Loi khi nap du lieu thoi tiet: {exc}", tep=rel_thoi_tiet
             ) from exc
     else:
-        df_911 = du_lieu_nap[
-            "df_911"
-        ]  # du_lieu_nap la mot dict tra ve tu chay_nap, chua df_911 va df_thoi_tiet, lay key "df_911" de lay DataFrame cuoc goi 911
+        # du_lieu_nap la dict tra ve tu chay_nap, chua df_911 va df_thoi_tiet
+        df_911 = du_lieu_nap["df_911"]
         df_thoi_tiet = du_lieu_nap["df_thoi_tiet"]
 
     logger.info(
@@ -363,8 +365,10 @@ def chay_lam_sach(
         thong_ke,
     )
     logger.info(
-        "Hoan tat buoc hop nhat (giai doan lam-sach): vao_911=%d, vao_thoi_tiet=%d -> %s/%s, "
-        "ra=%d -> %s, bi_loai=%d (ly_do: khong khop moc_thoi_gian khi inner join - cuoc goi nam ngoai khoang thoi tiet)",
+        "Hoan tat buoc hop nhat (giai doan lam-sach): "
+        "vao_911=%d, vao_thoi_tiet=%d -> %s/%s, ra=%d -> %s, bi_loai=%d "
+        "(ly_do: khong khop moc_thoi_gian khi inner join - "
+        "cuoc goi nam ngoai khoang thoi tiet)",
         tk_loai_hn["so_dong_vao_911"],
         tk_loai_hn["so_dong_vao_thoi_tiet"],
         rel_interim,
@@ -395,9 +399,8 @@ def _duong_dan_tuong_doi(duong_dan: Path) -> str:
     """
     try:
         return duong_dan.resolve().relative_to(THU_MUC_GOC).as_posix()
-    except (
-        ValueError
-    ):  # Neu file nam o thu muc khac hoac noi khac khong trong thu muc du an
+    except ValueError:
+        # Neu file nam o thu muc khac ngoai thu muc goc du an
         return duong_dan.as_posix()
 
 
@@ -551,7 +554,8 @@ def chay_phan_tich(
         Tu dien chua `ket_qua` phan tich va `bang` (danh sach duong dan cac tep CSV).
 
     Ngoai le:
-        PipelineExecutionError: khi thieu muc `phan_tich` hoac xay ra loi trong qua trinh phan tich.
+        PipelineExecutionError: khi thieu muc `phan_tich` hoac xay ra loi
+        trong qua trinh phan tich.
     """
 
     from cuu_ho_911.phan_tich import tao_bo_phan_tich
@@ -666,8 +670,8 @@ def chay_phan_tich(
     )
     logger.info(
         "Hoan tat giai doan phan-tich: vao=%d, ra=%d dong su co muc tieu; "
-        "bi_loai=%d (ly_do: khong thuoc 2 nhom su co muc tieu=%d, nhom_thoi_tiet khong_ro=%d); "
-        "bang=%s (%s); ket_qua=%s",
+        "bi_loai=%d (ly_do: khong thuoc 2 nhom su co muc tieu=%d, "
+        "nhom_thoi_tiet khong_ro=%d); bang=%s (%s); ket_qua=%s",
         so_dong_vao_pt,
         so_dong_muc_tieu,
         so_dong_ngoai_muc_tieu,
@@ -736,8 +740,9 @@ def chay_bieu_do(
     so_dong_ngoai_muc_tieu = so_dong_vao_bd - so_dong_muc_tieu
     ds_hinh = [_duong_dan_tuong_doi(tep) for tep in cac_tep]
     logger.info(
-        "Hoan tat giai doan bieu-do: vao=%d, ra=%d dong su co muc tieu (%d tep: %s); "
-        "bi_loai=%d (ly_do: khong thuoc 2 nhom su co muc tieu=%d, nhom_thoi_tiet khong_ro=%d)",
+        "Hoan tat giai doan bieu-do: vao=%d, ra=%d dong su co muc tieu "
+        "(%d tep: %s); bi_loai=%d (ly_do: khong thuoc 2 nhom su co muc tieu=%d, "
+        "nhom_thoi_tiet khong_ro=%d)",
         so_dong_vao_bd,
         so_dong_muc_tieu,
         len(ds_hinh),
