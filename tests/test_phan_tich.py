@@ -39,11 +39,23 @@ def test_tong_hop_theo_su_co():
     kq = tong_hop(bang_mau(), ["chi_tiet_su_co"]).set_index("chi_tiet_su_co")
     assert kq.loc["CARDIAC EMERGENCY", "so_cuoc_goi"] == 5
     assert kq.loc["VEHICLE ACCIDENT", "so_cuoc_goi"] == 3
+    assert kq.loc["CARDIAC EMERGENCY", "nhiet_do_trung_binh"] == pytest.approx(13.0)
+    assert kq.loc["CARDIAC EMERGENCY", "ty_le"] == pytest.approx(55.56)
+    assert kq.loc["CVA/STROKE", "nhiet_do_lech"] == 0.0
 
 
 def test_tong_hop_danh_sach_cot_rong():
     with pytest.raises(EmptyColumnsError):
         tong_hop(bang_mau(), [])
+
+def test_tong_hop_bang_rong():
+    with pytest.raises(EmptyDataFrameError):
+        tong_hop(pd.DataFrame(), ["chi_tiet_su_co"])
+
+
+def test_tong_hop_cot_khong_ton_tai():
+    with pytest.raises(ColumnsMissingError):
+        tong_hop(bang_mau(), ["khong_co_cot"])
 
 
 def test_tra_loi_cau_hoi_binh_thuong():
