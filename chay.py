@@ -174,7 +174,7 @@ def chay_nap(
     from cuu_ho_911.nap import NapCuocGoi911, NapThoiTiet
 
     duong_dan = cau_hinh.get("duong_dan", {})
-    rel_911 = duong_dan.get("file_911", "data/raw/911.csv")
+    rel_911 = duong_dan.get("file_911", "data/raw/911.csv.gz")
     rel_thoi_tiet = duong_dan.get(
         "file_thoi_tiet", "data/raw/open-meteo-40.18N75.36W70m.csv"
     )
@@ -265,7 +265,7 @@ def chay_lam_sach(
     from cuu_ho_911.nap import nap_du_lieu
 
     duong_dan = cau_hinh.get("duong_dan", {})
-    rel_911 = duong_dan.get("file_911", "data/raw/911.csv")
+    rel_911 = duong_dan.get("file_911", "data/raw/911.csv.gz")
     rel_thoi_tiet = duong_dan.get(
         "file_thoi_tiet", "data/raw/open-meteo-40.18N75.36W70m.csv"
     )
@@ -446,7 +446,7 @@ def ghi_tom_tat(
             {
                 "ten": "911 calls - Montgomery County (Kaggle)",
                 "loai": "csv",
-                "duong_dan": duong_dan.get("file_911", "data/raw/911.csv"),
+                "duong_dan": duong_dan.get("file_911", "data/raw/911.csv.gz"),
             },
             {
                 "ten": "Thoi tiet theo gio (Open-Meteo)",

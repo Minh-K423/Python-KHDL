@@ -6,13 +6,13 @@ thong_tin_du_an:
   nguon_du_lieu:
     - ten: "911 calls - Montgomery County (Kaggle)"
       loai: "csv"
-      duong_dan: "data/raw/911.csv"
+      duong_dan: "data/raw/911.csv.gz"
     - ten: "Thoi tiet theo gio (Open-Meteo)"
       loai: "csv"
       duong_dan: "data/raw/open-meteo-40.18N75.36W70m.csv"
 
 duong_dan:
-  file_911: "data/raw/911.csv"
+  file_911: "data/raw/911.csv.gz"
   file_thoi_tiet: "data/raw/open-meteo-40.18N75.36W70m.csv"
   folder_interim: "data/interim"
   folder_processed: "data/processed"

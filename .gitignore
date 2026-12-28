@@ -1,4 +1,6 @@
-data/
+data/raw/911.csv
+data/interim/
+data/processed/
 ket_qua/
 .venv/
 __pycache__/
