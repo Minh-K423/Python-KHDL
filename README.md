@@ -140,7 +140,63 @@ Dữ liệu sau làm sạch và ghép có 434081 dòng (từ 663522 dòng thô).
 ## Môi trường
 
 - **Hệ điều hành đã chạy thử:** Windows và Linux.
-- **Python** 3.13 (phiên bản hiện dùng là 3.13.18).
-- **Thư viện** `numpy==2.5.5`, `pandas==3.1.1`, `python-dateutil==4.0.0`, `tzdata==2026.6`, `PyYAML==6.0.4`, `matplotlib==3.11.2` và `pytest==9.2.0`. Các phiên bản được cố định trong `requirements.txt`.
+- **Python:** 3.13 (phiên bản hiện dùng là 3.13.18).
+- **Thư viện:** các phiên bản được cố định trong `requirements.txt`.
+
+### Xử lý dữ liệu và cấu hình
+
+- `numpy==2.5.5`
+- `pandas==3.1.1`
+- `python-dateutil==4.0.0`
+- `tzdata==2026.6`
+- `PyYAML==6.0.4`
+
+### Vẽ biểu đồ
+
+- `matplotlib==3.11.2`
+- `contourpy==1.4.0`
+- `cycler==0.12.1`
+- `fonttools==4.69.1`
+- `kiwisolver==1.5.1`
+- `pillow==13.0.0`
+- `pyparsing==3.3.4`
+
+### Kiểm thử
+
+- `pytest==9.2.0`
+- `iniconfig==2.3.1`
+- `pluggy==1.7.0`
+
+### Jupyter Notebook
+
+- `ipykernel==7.4.0`
+- `ipython==9.19.1`
+- `ipython_pygments_lexers==1.2.0`
+- `jupyter_client==8.10.0`
+- `jupyter_core==5.9.1`
+- `asttokens==3.0.2`
+- `comm==0.2.3`
+- `debugpy==1.8.23`
+- `executing==2.3.0`
+- `jedi==0.20.2`
+- `matplotlib-inline==0.2.2`
+- `nest-asyncio2==1.7.4`
+- `parso==0.8.8`
+- `prompt_toolkit==3.0.53`
+- `psutil==7.2.2`
+- `pure_eval==0.2.4`
+- `pyzmq==27.3.0`
+- `stack-data==0.6.3`
+- `tornado==6.6.2`
+- `traitlets==5.16.1`
+- `wcwidth==0.9.6`
+
+### Thư viện phụ trợ khác
+
+- `colorama==0.4.6`
+- `packaging==26.4`
+- `platformdirs==4.16.0`
+- `Pygments==2.21.1`
+- `typing_extensions==4.16.0`
 
 
