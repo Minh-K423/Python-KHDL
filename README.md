@@ -2,14 +2,14 @@
 
 Phân tích tác động của các điều kiện thời tiết cực đoan đến tần suất cuộc gọi cấp cứu y tế và tai nạn giao thông tại Montgomery County (Pennsylvania) giai đoạn 2016–2018
 
-## Câu hỏi phân tích
-
-Trong giai đoạn 2016–2018 tại Montgomery County (Pennsylvania), vào những ngày xảy ra thời tiết cực đoan (nhiệt độ dưới 0 độ C kèm tuyết rơi hoặc nhiệt độ trên 32 độ C), số lượng cuộc gọi cấp cứu do Đau tim/Đột quỵ và Tai nạn giao thông tăng bao nhiêu phần trăm so với những ngày thời tiết ôn hòa, và khung giờ cao điểm nào trong ngày ghi nhận số ca cấp cứu tập trung nhiều nhất?
-
 ## Nguồn dữ liệu
 
 - Nguồn của file `911.csv`: [911 call dataset](https://www.kaggle.com/datasets/mchirico/montcoalert)
 - Nguồn của file `open-meteo-40.18N75.36W70m.csv`: [open-meteo dataset](https://open-meteo.com/en/docs/historical-weather-api?latitude=40.16&longitude=-75.31&start_date=2016-01-01&end_date=2018-12-31&hourly=temperature_2m,apparent_temperature,precipitation,snowfall,wind_speed_10m#location_and_time)
+
+## Câu hỏi phân tích
+
+Trong giai đoạn 2016–2018 tại Montgomery County (Pennsylvania), vào những ngày xảy ra thời tiết cực đoan (nhiệt độ dưới 0 độ C kèm tuyết rơi hoặc nhiệt độ trên 32 độ C), số lượng cuộc gọi cấp cứu do Đau tim/Đột quỵ và Tai nạn giao thông tăng bao nhiêu phần trăm so với những ngày thời tiết ôn hòa, và khung giờ cao điểm nào trong ngày ghi nhận số ca cấp cứu tập trung nhiều nhất?
 
 ## Cách chạy
 
@@ -146,6 +146,6 @@ Dữ liệu sau làm sạch và ghép có 434081 dòng (từ 663522 dòng thô).
 
 - **Hệ điều hành đã chạy thử:** Windows và Linux.
 - **Python** 3.13 (phiên bản hiện dùng là 3.13.18).
-- **Thư viện** `numpy==2.5.5`, `pandas==3.1.1`, `python-dateutil==4.0.0`, `tzdata==2026.6`, `PyYAML==6.0`, `matplotlib==3.11.2` và `pytest==9.2.0`. Các phiên bản được cố định trong `requirements.txt`.
+- **Thư viện** `numpy==2.5.5`, `pandas==3.1.1`, `python-dateutil==4.0.0`, `tzdata==2026.6`, `PyYAML==6.0.4`, `matplotlib==3.11.2` và `pytest==9.2.0`. Các phiên bản được cố định trong `requirements.txt`.
 
 
